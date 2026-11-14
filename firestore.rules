@@ -1,0 +1,192 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reusable hardened primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'vs963578.advs@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidSource(val) {
+      return val is string && val.size() <= 20 && val in ['online', 'offline', 'ai_missed'];
+    }
+
+    function isValidLeadStatus(val) {
+      return val is string && val.size() <= 32 && val in [
+        'New',
+        'Callback',
+        'Follow-up',
+        'Demo Booked',
+        'Enrolled',
+        'Not Interested',
+        'Duplicate'
+      ];
+    }
+
+    function isValidLead(data) {
+      return data.keys().hasAll([
+        'name', 'contact', 'source', 'city', 'std', 'board',
+        'location', 'school', 'description', 'leadStatus',
+        'counselor', 'followUpDate', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'name', 'contact', 'source', 'city', 'std', 'board',
+        'location', 'school', 'description', 'leadStatus',
+        'counselor', 'followUpDate', 'createdAt', 'updatedAt'
+      ]) &&
+      data.name is string && data.name.size() >= 2 && data.name.size() <= 100 &&
+      data.contact is string && data.contact.size() >= 7 && data.contact.size() <= 24 &&
+      data.contact.matches('^[+0-9()\\-\\s]{7,24}$') &&
+      isValidSource(data.source) &&
+      data.city is string && data.city.size() >= 1 && data.city.size() <= 80 &&
+      data.std is string && data.std.size() <= 32 &&
+      data.board is string && data.board.size() <= 120 &&
+      data.location is string && data.location.size() <= 120 &&
+      data.school is string && data.school.size() <= 140 &&
+      data.description is string && data.description.size() <= 1000 &&
+      isValidLeadStatus(data.leadStatus) &&
+      data.counselor is string && data.counselor.size() <= 80 &&
+      data.followUpDate is string && data.followUpDate.size() <= 40 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidLeadActivity(data, leadId) {
+      return data.keys().hasAll(['leadId', 'action', 'remark', 'statusAfter', 'counselor', 'actorEmail', 'createdAt']) &&
+        data.keys().hasOnly(['leadId', 'action', 'remark', 'statusAfter', 'counselor', 'actorEmail', 'createdAt']) &&
+        data.leadId is string && data.leadId == leadId && data.leadId.size() <= 128 &&
+        data.action is string && data.action.size() >= 2 && data.action.size() <= 120 &&
+        data.remark is string && data.remark.size() <= 500 &&
+        isValidLeadStatus(data.statusAfter) &&
+        data.counselor is string && data.counselor.size() <= 80 &&
+        data.actorEmail is string && data.actorEmail.size() >= 2 && data.actorEmail.size() <= 160 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['email', 'displayName', 'role', 'addedBy', 'createdAt']) &&
+        data.keys().hasOnly(['email', 'displayName', 'role', 'addedBy', 'createdAt']) &&
+        data.email is string && data.email.size() >= 5 && data.email.size() <= 160 &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100 &&
+        data.role is string && data.role.size() <= 20 && data.role in ['admin', 'counselor'] &&
+        data.addedBy is string && data.addedBy.size() >= 1 && data.addedBy.size() <= 128 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidCrmSettings(data) {
+      return data.keys().hasAll(['webhookEnabled', 'webhookUrl', 'defaultCounselor', 'updatedBy', 'updatedAt']) &&
+        data.keys().hasOnly(['webhookEnabled', 'webhookUrl', 'defaultCounselor', 'updatedBy', 'updatedAt']) &&
+        data.webhookEnabled is bool &&
+        data.webhookUrl is string && data.webhookUrl.size() <= 300 &&
+        data.defaultCounselor is string && data.defaultCounselor.size() <= 80 &&
+        data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128 &&
+        data.updatedAt is timestamp;
+    }
+
+    // Leads collection: public visitors can create valid New leads; only verified CRM admins can read/update/delete
+    match /leads/{leadId} {
+      allow get: if isValidId(leadId) && isAdmin();
+      allow list: if isAdmin();
+
+      allow create: if isValidId(leadId) &&
+        isValidLead(incoming()) &&
+        (
+          (
+            incoming().leadStatus == 'New' &&
+            incoming().counselor == 'Unassigned' &&
+            incoming().followUpDate == ''
+          ) ||
+          isAdmin()
+        ) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isValidId(leadId) &&
+        isAdmin() &&
+        isValidLead(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          incoming().diff(existing()).affectedKeys().hasOnly(['leadStatus', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['counselor', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['leadStatus', 'counselor', 'followUpDate', 'description', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'contact', 'source', 'city', 'std', 'board', 'location',
+            'school', 'description', 'leadStatus', 'counselor', 'followUpDate', 'updatedAt'
+          ])
+        );
+
+      allow delete: if isValidId(leadId) && isAdmin();
+
+      match /activities/{activityId} {
+        allow get: if isValidId(leadId) && isValidId(activityId) && isAdmin();
+        allow list: if isValidId(leadId) && isAdmin();
+        allow create: if isValidId(leadId) &&
+          isValidId(activityId) &&
+          isAdmin() &&
+          isValidLeadActivity(incoming(), leadId) &&
+          incoming().createdAt == request.time &&
+          exists(/databases/$(database)/documents/leads/$(leadId));
+        allow update: if false;
+        allow delete: if isValidId(leadId) && isValidId(activityId) && isAdmin();
+      }
+    }
+
+    match /admins/{userId} {
+      allow get: if isValidId(userId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(userId) &&
+        isAdmin() &&
+        isValidAdminUser(incoming()) &&
+        incoming().addedBy == request.auth.uid &&
+        incoming().createdAt == request.time;
+      allow update: if isValidId(userId) &&
+        isAdmin() &&
+        isValidAdminUser(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().addedBy == existing().addedBy &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['role', 'displayName']);
+      allow delete: if isValidId(userId) && isAdmin() && userId != request.auth.uid;
+    }
+
+    match /settings/{settingId} {
+      allow get: if isValidId(settingId) && settingId == 'crm_config' && isAdmin();
+      allow list: if false;
+      allow create, update: if isValidId(settingId) &&
+        settingId == 'crm_config' &&
+        isAdmin() &&
+        isValidCrmSettings(incoming()) &&
+        incoming().updatedBy == request.auth.uid &&
+        incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+  }
+}

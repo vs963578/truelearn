@@ -1,0 +1,239 @@
+{
+  "entities": {
+    "Lead": {
+      "title": "Lead",
+      "description": "A student or parent demo/callback enquiry captured from the TrueLearn public website and managed in the Leads CRM.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Student or parent name."
+        },
+        "contact": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 24,
+          "pattern": "^[+0-9()\\-\\s]{7,24}$",
+          "description": "Phone or WhatsApp contact number."
+        },
+        "source": {
+          "type": "string",
+          "maxLength": 20,
+          "enum": ["online", "offline", "ai_missed"],
+          "description": "Lead acquisition channel."
+        },
+        "city": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Selected city."
+        },
+        "std": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 32,
+          "description": "Student class/standard (e.g. Class 3 to Class 10)."
+        },
+        "board": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120,
+          "description": "Education board (CBSE, ICSE, State Board, etc.)."
+        },
+        "location": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120,
+          "description": "Neighborhood or locality."
+        },
+        "school": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 140,
+          "description": "Student school name."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1000,
+          "description": "Lead enquiry details or remarks."
+        },
+        "leadStatus": {
+          "type": "string",
+          "maxLength": 32,
+          "enum": [
+            "New",
+            "Callback",
+            "Follow-up",
+            "Demo Booked",
+            "Enrolled",
+            "Not Interested",
+            "Duplicate"
+          ],
+          "description": "Current CRM pipeline status."
+        },
+        "counselor": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 80,
+          "description": "Assigned academic counselor."
+        },
+        "followUpDate": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 40,
+          "description": "Scheduled follow-up date/time."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the lead was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the lead was last updated."
+        }
+      },
+      "required": [
+        "name",
+        "contact",
+        "source",
+        "city",
+        "std",
+        "board",
+        "location",
+        "school",
+        "description",
+        "leadStatus",
+        "counselor",
+        "followUpDate",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LeadActivity": {
+      "title": "LeadActivity",
+      "description": "Call and disposition log entry for a lead in the CRM.",
+      "type": "object",
+      "properties": {
+        "leadId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "action": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "remark": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "statusAfter": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "counselor": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 80
+        },
+        "actorEmail": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "leadId",
+        "action",
+        "remark",
+        "statusAfter",
+        "counselor",
+        "actorEmail",
+        "createdAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized TrueLearn CRM counselor or administrator.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "role": {
+          "type": "string",
+          "maxLength": 20,
+          "enum": ["admin", "counselor"]
+        },
+        "addedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "displayName", "role", "addedBy", "createdAt"]
+    },
+    "CrmSettings": {
+      "title": "CrmSettings",
+      "description": "CRM configuration including optional webhook forwarding.",
+      "type": "object",
+      "properties": {
+        "webhookEnabled": { "type": "boolean" },
+        "webhookUrl": { "type": "string", "minLength": 0, "maxLength": 300 },
+        "defaultCounselor": { "type": "string", "minLength": 0, "maxLength": 80 },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "webhookEnabled",
+        "webhookUrl",
+        "defaultCounselor",
+        "updatedBy",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/leads/{leadId}": {
+      "schema": { "$ref": "#/entities/Lead" },
+      "description": "Publicly submittable TrueLearn demo/callback leads readable and manageable only by verified CRM admins."
+    },
+    "/leads/{leadId}/activities/{activityId}": {
+      "schema": { "$ref": "#/entities/LeadActivity" },
+      "description": "Call and disposition history belonging to a lead."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "CRM admin and counselor access control records."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/CrmSettings" },
+      "description": "CRM configuration documents."
+    }
+  }
+}

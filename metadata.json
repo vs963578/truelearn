@@ -1,0 +1,6 @@
+{
+  "name": "TrueLearn - Multi-City Tuition & Leads CRM",
+  "description": "TrueLearn public tuition platform integrated with real-time Leads CRM for capturing and managing student and parent demo inquiries.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
