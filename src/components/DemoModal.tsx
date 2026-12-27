@@ -71,9 +71,9 @@ export function DemoModal({ isOpen, onClose, defaultCity }: DemoModalProps) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70">
       <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-xl overflow-hidden">
-        <div className="bg-gradient-to-r from-slate-900 via-slate-800 to-orange-950 text-white p-6 relative border-b border-slate-700">
+        <div className="bg-gradient-to-r from-slate-950 via-[#0C2229] to-[#133A42] text-white p-6 relative border-b border-teal-900/50">
           <button
             type="button"
             onClick={handleClose}
@@ -82,15 +82,15 @@ export function DemoModal({ isOpen, onClose, defaultCity }: DemoModalProps) {
           >
             <X className="w-5 h-5" />
           </button>
-          <div className="flex items-center gap-2 text-orange-300 text-xs font-semibold uppercase tracking-wider mb-1">
-            <GraduationCap className="w-4 h-4 text-orange-400" />
-            <span>Interactive Online Tuition · Classes 3 to 10</span>
+          <div className="flex items-center gap-2 text-teal-300 text-xs font-semibold uppercase tracking-wider mb-1">
+            <GraduationCap className="w-4 h-4 text-teal-400" />
+            <span>Free Demo 60 Min · Classes 3 to 10</span>
           </div>
           <h2 className="text-2xl font-bold font-display">
             Register Now for Demo
           </h2>
           <p className="text-slate-300 text-xs mt-1 leading-relaxed">
-            Personalized 1-on-1 live online trial class with a verified subject specialist.
+            Free 60-minute personalized 1-on-1 live online demo class with a verified subject specialist.
           </p>
         </div>
 
@@ -133,7 +133,7 @@ export function DemoModal({ isOpen, onClose, defaultCity }: DemoModalProps) {
                   placeholder="Student Name"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full px-4 py-2.5 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#f05a28] bg-white placeholder:text-slate-400"
+                  className="w-full px-4 py-2.5 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#288B96] bg-white placeholder:text-slate-400"
                 />
               </div>
               <div>
@@ -144,7 +144,7 @@ export function DemoModal({ isOpen, onClose, defaultCity }: DemoModalProps) {
                   required
                   value={city}
                   onChange={(e) => setCity(e.target.value)}
-                  className="w-full px-4 py-2.5 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#f05a28] bg-white text-slate-700"
+                  className="w-full px-4 py-2.5 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#288B96] bg-white text-slate-700"
                 >
                   <option value="" disabled>
                     Select Your City
@@ -167,7 +167,7 @@ export function DemoModal({ isOpen, onClose, defaultCity }: DemoModalProps) {
                   required
                   value={std}
                   onChange={(e) => setStd(e.target.value)}
-                  className="w-full px-4 py-2.5 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#f05a28] bg-white text-slate-700"
+                  className="w-full px-4 py-2.5 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#288B96] bg-white text-slate-700"
                 >
                   <option value="" disabled>
                     Standard of Student
@@ -187,7 +187,7 @@ export function DemoModal({ isOpen, onClose, defaultCity }: DemoModalProps) {
                   required
                   value={board}
                   onChange={(e) => setBoard(e.target.value)}
-                  className="w-full px-4 py-2.5 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#f05a28] bg-white text-slate-700 font-medium"
+                  className="w-full px-4 py-2.5 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#288B96] bg-white text-slate-700 font-medium"
                 >
                   <option value="" disabled>
                     Select Education Board
@@ -228,7 +228,7 @@ export function DemoModal({ isOpen, onClose, defaultCity }: DemoModalProps) {
                   placeholder="Your Phone"
                   value={contact}
                   onChange={(e) => setContact(e.target.value)}
-                  className="w-full px-4 py-2.5 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#f05a28] bg-white placeholder:text-slate-400"
+                  className="w-full px-4 py-2.5 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#288B96] bg-white placeholder:text-slate-400"
                 />
               </div>
               <div>
@@ -241,7 +241,7 @@ export function DemoModal({ isOpen, onClose, defaultCity }: DemoModalProps) {
                   placeholder="Your Locality"
                   value={location}
                   onChange={(e) => setLocation(e.target.value)}
-                  className="w-full px-4 py-2.5 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#f05a28] bg-white placeholder:text-slate-400"
+                  className="w-full px-4 py-2.5 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#288B96] bg-white placeholder:text-slate-400"
                 />
               </div>
             </div>
@@ -256,7 +256,7 @@ export function DemoModal({ isOpen, onClose, defaultCity }: DemoModalProps) {
                 placeholder="Your School"
                 value={school}
                 onChange={(e) => setSchool(e.target.value)}
-                className="w-full px-4 py-2.5 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#f05a28] bg-white placeholder:text-slate-400"
+                className="w-full px-4 py-2.5 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#288B96] bg-white placeholder:text-slate-400"
               />
             </div>
 
@@ -264,7 +264,7 @@ export function DemoModal({ isOpen, onClose, defaultCity }: DemoModalProps) {
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full sm:w-auto px-12 py-3.5 bg-gradient-to-r from-orange-600 via-[#f05a28] to-amber-600 hover:from-orange-700 hover:via-orange-600 hover:to-amber-700 text-white font-bold text-sm rounded-xl shadow-lg hover:shadow-xl shadow-orange-500/25 active:scale-[0.99] transition-all transform inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+                className="w-full sm:w-auto px-12 py-3.5 bg-gradient-to-r from-[#155E68] via-[#1E7E8B] to-[#288B96] hover:from-[#104952] hover:via-[#155E68] hover:to-[#1E7E8B] text-white font-bold text-sm rounded-xl shadow-lg hover:shadow-xl shadow-teal-700/25 active:scale-[0.99] transition-all transform inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
               >
                 <span>
                   {submitting
@@ -273,7 +273,7 @@ export function DemoModal({ isOpen, onClose, defaultCity }: DemoModalProps) {
                 </span>
               </button>
               <div className="flex items-center justify-center gap-3 text-[10px] text-slate-500">
-                <span>100% Free Trial</span>
+                <span>Free 60-Min Demo</span>
                 <span>•</span>
                 <span>15-Min Callback</span>
                 <span>•</span>

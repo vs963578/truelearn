@@ -4,6 +4,7 @@ import {
   deleteDoc,
   doc,
   getDoc,
+  limit,
   onSnapshot,
   orderBy,
   query,
@@ -51,7 +52,7 @@ export async function submitTrueLearnLead(
   const descriptionParts = [
     sanitized.description,
     sanitized.board ? `Board: ${sanitized.board}` : '',
-    'Source: TrueLearn Public Website',
+    'Source: StudiesCorner Public Website',
   ].filter(Boolean);
 
   const payload = {
@@ -64,7 +65,9 @@ export async function submitTrueLearnLead(
     location: sanitized.location,
     school: sanitized.school,
     description: descriptionParts.join(' · ').slice(0, BLUEPRINT_CONSTRAINTS.description.max),
-    leadStatus: 'New' as LeadStatus,
+    specialRequirement: '',
+    latestNote: '',
+    leadStatus: 'New Lead' as LeadStatus,
     counselor: 'Unassigned',
     followUpDate: '',
     createdAt: serverTimestamp(),
@@ -82,14 +85,18 @@ export async function submitTrueLearnLead(
 export async function createCrmLead(input: CrmLeadCreateInput): Promise<{ leadId: string }> {
   const payload = {
     name: input.name.trim().slice(0, BLUEPRINT_CONSTRAINTS.name.max),
-    contact: input.contact.trim().slice(0, BLUEPRINT_CONSTRAINTS.contact.max),
-    source: input.source,
+    contact: input.contact.trim().slice(0, 32),
+    source: (input.source || 'online').trim().slice(0, BLUEPRINT_CONSTRAINTS.source.max),
     city: (input.city.trim() || 'Other').slice(0, BLUEPRINT_CONSTRAINTS.city.max),
     std: input.std.trim().slice(0, BLUEPRINT_CONSTRAINTS.std.max),
     board: input.board.trim().slice(0, BLUEPRINT_CONSTRAINTS.board.max),
     location: input.location.trim().slice(0, BLUEPRINT_CONSTRAINTS.location.max),
     school: input.school.trim().slice(0, BLUEPRINT_CONSTRAINTS.school.max),
     description: input.description.trim().slice(0, BLUEPRINT_CONSTRAINTS.description.max),
+    specialRequirement: (input.specialRequirement || '')
+      .trim()
+      .slice(0, BLUEPRINT_CONSTRAINTS.specialRequirement.max),
+    latestNote: (input.latestNote || '').trim().slice(0, BLUEPRINT_CONSTRAINTS.latestNote.max),
     leadStatus: input.leadStatus,
     counselor: (input.counselor.trim() || 'Unassigned').slice(0, BLUEPRINT_CONSTRAINTS.counselor.max),
     followUpDate: input.followUpDate.trim().slice(0, BLUEPRINT_CONSTRAINTS.followUpDate.max),
@@ -118,7 +125,7 @@ export function subscribeToLeads(
   onData: (leads: LeadRecord[]) => void,
   onError?: (err: Error) => void,
 ): () => void {
-  const leadsQuery = query(collection(db, 'leads'), orderBy('createdAt', 'desc'));
+  const leadsQuery = query(collection(db, 'leads'), orderBy('createdAt', 'desc'), limit(500));
   return onSnapshot(
     leadsQuery,
     (snapshot) => {
@@ -128,14 +135,16 @@ export function subscribeToLeads(
           id: docSnap.id,
           name: String(data.name ?? ''),
           contact: String(data.contact ?? ''),
-          source: (data.source as LeadSource) || 'online',
+          source: String(data.source ?? 'online'),
           city: String(data.city ?? 'Other'),
           std: String(data.std ?? ''),
           board: String(data.board ?? ''),
           location: String(data.location ?? ''),
           school: String(data.school ?? ''),
           description: String(data.description ?? ''),
-          leadStatus: (data.leadStatus as LeadStatus) || 'New',
+          specialRequirement: String(data.specialRequirement ?? ''),
+          latestNote: String(data.latestNote ?? ''),
+          leadStatus: (data.leadStatus as LeadStatus) || 'New Lead',
           counselor: String(data.counselor ?? 'Unassigned'),
           followUpDate: String(data.followUpDate ?? ''),
           createdAt: toDateSafe(data.createdAt),
@@ -166,14 +175,22 @@ export async function updateLeadRecord(
   };
 
   if (updates.name !== undefined) payload.name = updates.name.trim().slice(0, BLUEPRINT_CONSTRAINTS.name.max);
-  if (updates.contact !== undefined) payload.contact = updates.contact.trim().slice(0, BLUEPRINT_CONSTRAINTS.contact.max);
-  if (updates.source !== undefined) payload.source = updates.source;
-  if (updates.city !== undefined) payload.city = updates.city.trim().slice(0, BLUEPRINT_CONSTRAINTS.city.max);
+  if (updates.contact !== undefined) payload.contact = updates.contact.trim().slice(0, 32);
+  if (updates.source !== undefined) payload.source = updates.source.trim().slice(0, BLUEPRINT_CONSTRAINTS.source.max);
+  if (updates.city !== undefined) payload.city = (updates.city.trim() || 'Other').slice(0, BLUEPRINT_CONSTRAINTS.city.max);
   if (updates.std !== undefined) payload.std = updates.std.trim().slice(0, BLUEPRINT_CONSTRAINTS.std.max);
   if (updates.board !== undefined) payload.board = updates.board.trim().slice(0, BLUEPRINT_CONSTRAINTS.board.max);
   if (updates.location !== undefined) payload.location = updates.location.trim().slice(0, BLUEPRINT_CONSTRAINTS.location.max);
   if (updates.school !== undefined) payload.school = updates.school.trim().slice(0, BLUEPRINT_CONSTRAINTS.school.max);
   if (updates.description !== undefined) payload.description = updates.description.trim().slice(0, BLUEPRINT_CONSTRAINTS.description.max);
+  if (updates.specialRequirement !== undefined) {
+    payload.specialRequirement = updates.specialRequirement
+      .trim()
+      .slice(0, BLUEPRINT_CONSTRAINTS.specialRequirement.max);
+  }
+  if (updates.latestNote !== undefined) {
+    payload.latestNote = updates.latestNote.trim().slice(0, BLUEPRINT_CONSTRAINTS.latestNote.max);
+  }
   if (updates.leadStatus !== undefined) payload.leadStatus = updates.leadStatus;
   if (updates.counselor !== undefined) payload.counselor = (updates.counselor.trim() || 'Unassigned').slice(0, BLUEPRINT_CONSTRAINTS.counselor.max);
   if (updates.followUpDate !== undefined) payload.followUpDate = updates.followUpDate.trim().slice(0, BLUEPRINT_CONSTRAINTS.followUpDate.max);
@@ -218,10 +235,11 @@ export async function logLeadCallDisposition(
       counselor: params.counselor,
       followUpDate: params.followUpDate,
       description: params.remark,
+      latestNote: params.remark,
     },
     params.actorEmail,
     {
-      action: 'Call & Disposition Logged',
+      action: 'Note Added',
       remark: params.remark,
       statusAfter: params.statusAfter,
       counselor: params.counselor,
@@ -244,6 +262,7 @@ export function subscribeToLeadActivities(
   const actQuery = query(
     collection(db, 'leads', leadId, 'activities'),
     orderBy('createdAt', 'desc'),
+    limit(100),
   );
   return onSnapshot(
     actQuery,
@@ -255,7 +274,7 @@ export function subscribeToLeadActivities(
           leadId: String(data.leadId ?? leadId),
           action: String(data.action ?? ''),
           remark: String(data.remark ?? ''),
-          statusAfter: (data.statusAfter as LeadStatus) || 'New',
+          statusAfter: (data.statusAfter as LeadStatus) || 'New Lead',
           counselor: String(data.counselor ?? ''),
           actorEmail: String(data.actorEmail ?? ''),
           createdAt: toDateSafe(data.createdAt),

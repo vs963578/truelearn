@@ -1,0 +1,6 @@
+{
+  "name": "Truestudez Payment Admin",
+  "description": "Payment, student billing, tuition package, invoice, refund, and audit administration portal for Truestudez Education Private Limited.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

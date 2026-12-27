@@ -1,0 +1,6 @@
+{
+  "name": "Payments — Student Billing & Installment Register",
+  "description": "Capture student billing contacts, tuition packages, promised installment schedules, and track monthly enrollments.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Student Payment Dashboard",
+  "description": "Manage monthly student fee payments, bulk payment day updates, search, pagination, and discontinuation records.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

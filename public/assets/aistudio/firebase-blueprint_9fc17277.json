@@ -1,0 +1,252 @@
+{
+  "entities": {
+    "CustomerRecord": {
+      "title": "CustomerRecord",
+      "description": "Student billing account, package configuration, and promised installment schedule.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase UID of the office user who owns this customer record.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "parentName": {
+          "type": "string",
+          "description": "Optional parent or guardian name.",
+          "maxLength": 150
+        },
+        "studentName": {
+          "type": "string",
+          "description": "Student full name.",
+          "minLength": 1,
+          "maxLength": 150
+        },
+        "phone": {
+          "type": "string",
+          "description": "Primary billing phone number.",
+          "minLength": 3,
+          "maxLength": 20
+        },
+        "email": {
+          "type": "string",
+          "description": "Optional billing email address.",
+          "maxLength": 254
+        },
+        "standard": {
+          "type": "string",
+          "description": "Student class or grade standard.",
+          "maxLength": 30
+        },
+        "classMode": {
+          "type": "string",
+          "description": "Class delivery mode.",
+          "enum": ["online", "offline"]
+        },
+        "queryNumber": {
+          "type": "string",
+          "description": "Optional inquiry reference number.",
+          "maxLength": 50
+        },
+        "salesRepresentative": {
+          "type": "string",
+          "description": "Assigned sales representative name.",
+          "minLength": 1,
+          "maxLength": 150
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional billing or onboarding notes.",
+          "maxLength": 1000
+        },
+        "packageType": {
+          "type": "string",
+          "description": "Package billing duration key.",
+          "enum": [
+            "monthly",
+            "2_month",
+            "3_month",
+            "4_month",
+            "5_month",
+            "6_month",
+            "7_month",
+            "8_month",
+            "9_month",
+            "10_month",
+            "11_month",
+            "12_month"
+          ]
+        },
+        "startDate": {
+          "type": "string",
+          "description": "Package cycle start date in YYYY-MM-DD format.",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "billingMonth": {
+          "type": "string",
+          "description": "Month key in YYYY-MM format for register grouping.",
+          "minLength": 7,
+          "maxLength": 7,
+          "pattern": "^\\d{4}-\\d{2}$"
+        },
+        "packageAmount": {
+          "type": "number",
+          "description": "Total package fee in INR."
+        },
+        "cycleStatus": {
+          "type": "string",
+          "description": "Current renewal status of the billing cycle.",
+          "enum": ["active", "discontinued"]
+        },
+        "hasMainImage": {
+          "type": "boolean",
+          "description": "Whether a main student/customer image was uploaded."
+        },
+        "screenshotCount": {
+          "type": "number",
+          "description": "Count of additional payment screenshots uploaded."
+        },
+        "installments": {
+          "type": "array",
+          "description": "Promised installment entries for the first billing cycle."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the record was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the record was last updated."
+        }
+      },
+      "required": [
+        "ownerId",
+        "studentName",
+        "phone",
+        "classMode",
+        "salesRepresentative",
+        "packageType",
+        "startDate",
+        "billingMonth",
+        "packageAmount",
+        "cycleStatus",
+        "hasMainImage",
+        "screenshotCount",
+        "installments",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CustomerAttachment": {
+      "title": "CustomerAttachment",
+      "description": "Compressed student photo or payment screenshot linked to a customer.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase UID of the record owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "customerId": {
+          "type": "string",
+          "description": "Parent customer document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "kind": {
+          "type": "string",
+          "description": "Attachment category.",
+          "enum": ["main", "screenshot"]
+        },
+        "label": {
+          "type": "string",
+          "description": "Display label such as Main image or Screenshot 1.",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "dataUrl": {
+          "type": "string",
+          "description": "Resized and compressed image data URL.",
+          "minLength": 10,
+          "maxLength": 200000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the attachment was stored."
+        }
+      },
+      "required": [
+        "ownerId",
+        "customerId",
+        "kind",
+        "label",
+        "dataUrl",
+        "createdAt"
+      ]
+    },
+    "UserMeta": {
+      "title": "UserMeta",
+      "description": "Workspace metadata document such as sample seed sentinel.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase UID of the workspace owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "seededAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when sample register entries were imported."
+        },
+        "sampleCount": {
+          "type": "number",
+          "description": "Number of sample entries imported."
+        }
+      },
+      "required": ["ownerId", "seededAt", "sampleCount"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Privileged admin marker document keyed by UID.",
+      "type": "object",
+      "properties": {
+        "role": {
+          "type": "string",
+          "description": "Admin role identifier.",
+          "enum": ["admin"]
+        }
+      },
+      "required": ["role"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/customers/{customerId}": {
+      "schema": { "$ref": "#/entities/CustomerRecord" },
+      "description": "Customer billing accounts and installment schedules owned by a user."
+    },
+    "/users/{userId}/customers/{customerId}/attachments/{attachmentId}": {
+      "schema": { "$ref": "#/entities/CustomerAttachment" },
+      "description": "Compressed main student image and payment screenshots for a customer."
+    },
+    "/users/{userId}/meta/{metaId}": {
+      "schema": { "$ref": "#/entities/UserMeta" },
+      "description": "Sentinel and workspace metadata documents for a user."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Admin role assignments."
+    }
+  }
+}

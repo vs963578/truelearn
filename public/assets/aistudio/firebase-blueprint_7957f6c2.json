@@ -1,0 +1,465 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized administrator account granting access to the StudiesCorner Payment Admin portal.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "minLength": 5, "maxLength": 160 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "role": { "type": "string", "enum": ["super_admin", "finance_admin", "operations_admin", "viewer"] },
+        "isActive": { "type": "boolean" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "isActive", "createdBy", "createdAt", "updatedAt"]
+    },
+    "TuitionPackage": {
+      "title": "TuitionPackage",
+      "description": "Term package / pricing plan for StudiesCorner 1-to-1 online classes.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "minLength": 2, "maxLength": 40, "pattern": "^[A-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "durationMonths": { "type": "number" },
+        "classesPerWeek": { "type": "number" },
+        "totalClasses": { "type": "number" },
+        "ratePerClassInr": { "type": "number" },
+        "baseAmountInr": { "type": "number" },
+        "gstPercent": { "type": "number" },
+        "subjectsSummary": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "isActive": { "type": "boolean" },
+        "description": { "type": "string", "maxLength": 600 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "code", "name", "durationMonths", "classesPerWeek", "totalClasses",
+        "ratePerClassInr", "baseAmountInr", "gstPercent", "subjectsSummary",
+        "isActive", "description", "ownerId", "createdAt", "updatedAt"
+      ]
+    },
+    "Tutor": {
+      "title": "Tutor",
+      "description": "StudiesCorner 1-to-1 online teacher assigned to students.",
+      "type": "object",
+      "properties": {
+        "tutorCode": { "type": "string", "minLength": 2, "maxLength": 40, "pattern": "^[A-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "minLength": 5, "maxLength": 160 },
+        "phone": { "type": "string", "minLength": 6, "maxLength": 24 },
+        "subjects": { "type": "array" },
+        "boards": { "type": "array" },
+        "payoutPerClassInr": { "type": "number" },
+        "city": { "type": "string", "maxLength": 80 },
+        "isActive": { "type": "boolean" },
+        "isVerified": { "type": "boolean" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "tutorCode", "fullName", "email", "phone", "subjects", "boards",
+        "payoutPerClassInr", "city", "isActive", "isVerified", "ownerId", "createdAt", "updatedAt"
+      ]
+    },
+    "Student": {
+      "title": "Student",
+      "description": "Enrolled StudiesCorner student (Classes 3-10) and parent contact record.",
+      "type": "object",
+      "properties": {
+        "studentCode": { "type": "string", "minLength": 2, "maxLength": 40, "pattern": "^[A-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "parentName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "parentEmail": { "type": "string", "format": "email", "minLength": 5, "maxLength": 160 },
+        "parentPhone": { "type": "string", "minLength": 6, "maxLength": 24 },
+        "gradeClass": { "type": "string", "enum": ["Class 3", "Class 4", "Class 5", "Class 6", "Class 7", "Class 8", "Class 9", "Class 10"] },
+        "board": { "type": "string", "enum": ["CBSE", "ICSE", "IGCSE", "IB", "State Board"] },
+        "schoolName": { "type": "string", "maxLength": 160 },
+        "subjects": { "type": "array" },
+        "city": { "type": "string", "maxLength": 80 },
+        "country": { "type": "string", "maxLength": 80 },
+        "tutorId": { "type": "string", "maxLength": 128 },
+        "tutorName": { "type": "string", "maxLength": 120 },
+        "activePackageId": { "type": "string", "maxLength": 128 },
+        "activePackageName": { "type": "string", "maxLength": 120 },
+        "status": { "type": "string", "enum": ["active", "trial", "paused", "churned"] },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "studentCode", "fullName", "parentName", "parentEmail", "parentPhone",
+        "gradeClass", "board", "schoolName", "subjects", "city", "country",
+        "tutorId", "tutorName", "activePackageId", "activePackageName",
+        "status", "notes", "ownerId", "createdAt", "updatedAt"
+      ]
+    },
+    "Payment": {
+      "title": "Payment",
+      "description": "Primary financial transaction record managed at /admin/studiescorner/payment/.",
+      "type": "object",
+      "properties": {
+        "paymentCode": { "type": "string", "minLength": 3, "maxLength": 48, "pattern": "^[A-Z0-9_\\-]+$" },
+        "invoiceNumber": { "type": "string", "minLength": 3, "maxLength": 48, "pattern": "^[A-Z0-9_\\-/]+$" },
+        "studentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "parentName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "parentEmail": { "type": "string", "format": "email", "minLength": 5, "maxLength": 160 },
+        "parentPhone": { "type": "string", "minLength": 6, "maxLength": 24 },
+        "gradeClass": { "type": "string", "maxLength": 20 },
+        "board": { "type": "string", "enum": ["CBSE", "ICSE", "IGCSE", "IB", "State Board"] },
+        "tutorName": { "type": "string", "maxLength": 120 },
+        "packageId": { "type": "string", "maxLength": 128 },
+        "packageName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "totalClasses": { "type": "number" },
+        "ratePerClassInr": { "type": "number" },
+        "currency": { "type": "string", "enum": ["INR", "USD", "AED", "GBP"] },
+        "exchangeRateToInr": { "type": "number" },
+        "subtotalAmount": { "type": "number" },
+        "discountAmount": { "type": "number" },
+        "gstEnabled": { "type": "boolean" },
+        "gstPercent": { "type": "number" },
+        "gstAmount": { "type": "number" },
+        "totalAmount": { "type": "number" },
+        "amountPaid": { "type": "number" },
+        "refundedAmount": { "type": "number" },
+        "balanceDue": { "type": "number" },
+        "amountInr": { "type": "number" },
+        "status": { "type": "string", "enum": ["paid", "pending", "partially_paid", "failed", "refunded", "overdue"] },
+        "paymentMethod": { "type": "string", "enum": ["upi", "razorpay", "card", "netbanking", "bank_transfer", "intl_wire", "cash"] },
+        "gatewayPaymentId": { "type": "string", "maxLength": 120 },
+        "gatewayOrderId": { "type": "string", "maxLength": 120 },
+        "utrReference": { "type": "string", "maxLength": 120 },
+        "paymentDate": { "type": "string", "minLength": 10, "maxLength": 20 },
+        "dueDate": { "type": "string", "minLength": 10, "maxLength": 20 },
+        "billingStart": { "type": "string", "maxLength": 20 },
+        "billingEnd": { "type": "string", "maxLength": 20 },
+        "isVerified": { "type": "boolean" },
+        "verifiedBy": { "type": "string", "maxLength": 160 },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "paymentCode", "invoiceNumber", "studentId", "studentName", "parentName",
+        "parentEmail", "parentPhone", "gradeClass", "board", "tutorName",
+        "packageId", "packageName", "totalClasses", "ratePerClassInr", "currency",
+        "exchangeRateToInr", "subtotalAmount", "discountAmount", "gstEnabled",
+        "gstPercent", "gstAmount", "totalAmount", "amountPaid", "refundedAmount",
+        "balanceDue", "amountInr", "status", "paymentMethod", "gatewayPaymentId",
+        "gatewayOrderId", "utrReference", "paymentDate", "dueDate", "billingStart",
+        "billingEnd", "isVerified", "verifiedBy", "notes", "ownerId", "createdAt", "updatedAt"
+      ]
+    },
+    "RefundRequest": {
+      "title": "RefundRequest",
+      "description": "Exception refund claim tracked under StudiesCorner's 45-day review policy.",
+      "type": "object",
+      "properties": {
+        "refundCode": { "type": "string", "minLength": 3, "maxLength": 48, "pattern": "^[A-Z0-9_\\-]+$" },
+        "paymentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "paymentCode": { "type": "string", "minLength": 3, "maxLength": 48 },
+        "studentName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "parentEmail": { "type": "string", "format": "email", "minLength": 5, "maxLength": 160 },
+        "requestedAmount": { "type": "number" },
+        "currency": { "type": "string", "enum": ["INR", "USD", "AED", "GBP"] },
+        "reasonCategory": { "type": "string", "enum": ["wrong_commitment", "service_failure_60d", "duplicate_payment", "unauthorized_charge", "other"] },
+        "description": { "type": "string", "minLength": 5, "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["requested", "under_review", "approved", "rejected", "processed"] },
+        "requestedDate": { "type": "string", "minLength": 10, "maxLength": 20 },
+        "slaDueDate": { "type": "string", "minLength": 10, "maxLength": 20 },
+        "resolutionNote": { "type": "string", "maxLength": 600 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "refundCode", "paymentId", "paymentCode", "studentName", "parentEmail",
+        "requestedAmount", "currency", "reasonCategory", "description", "status",
+        "requestedDate", "slaDueDate", "resolutionNote", "ownerId", "createdAt", "updatedAt"
+      ]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable admin action trail mirroring Django LogEntry.",
+      "type": "object",
+      "properties": {
+        "actionFlag": { "type": "string", "enum": ["ADD", "CHANGE", "DELETE", "VERIFY", "REFUND", "BULK", "SEED"] },
+        "modelName": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "objectId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "objectRepr": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "changeMessage": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "actorEmail": { "type": "string", "format": "email", "minLength": 5, "maxLength": 160 },
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actionFlag", "modelName", "objectId", "objectRepr", "changeMessage", "actorEmail", "actorUid", "createdAt"]
+    },
+    "OrgSettings": {
+      "title": "OrgSettings",
+      "description": "StudiesCorner organization billing, GST, support, and jurisdiction metadata.",
+      "type": "object",
+      "properties": {
+        "companyName": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "gstin": { "type": "string", "maxLength": 32 },
+        "sacCode": { "type": "string", "maxLength": 20 },
+        "defaultGstPercent": { "type": "number" },
+        "supportEmail": { "type": "string", "format": "email", "maxLength": 160 },
+        "supportPhone": { "type": "string", "maxLength": 32 },
+        "enquiryPhone": { "type": "string", "maxLength": 32 },
+        "address": { "type": "string", "maxLength": 300 },
+        "jurisdiction": { "type": "string", "maxLength": 160 },
+        "refundSlaDays": { "type": "number" },
+        "invoicePrefix": { "type": "string", "maxLength": 20 },
+        "usdToInr": { "type": "number" },
+        "aedToInr": { "type": "number" },
+        "gbpToInr": { "type": "number" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "companyName", "gstin", "sacCode", "defaultGstPercent", "supportEmail",
+        "supportPhone", "enquiryPhone", "address", "jurisdiction", "refundSlaDays",
+        "invoicePrefix", "usdToInr", "aedToInr", "gbpToInr", "ownerId", "updatedAt"
+      ]
+    },
+    "SeedMeta": {
+      "title": "SeedMeta",
+      "description": "Sentinel document recording initial sample data population.",
+      "type": "object",
+      "properties": {
+        "seeded": { "type": "boolean" },
+        "seededBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "seededAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["seeded", "seededBy", "seededAt"]
+    },
+    "AppUser": {
+      "title": "AppUser",
+      "description": "Landingpage app user record (students, parents, teachers, or staff).",
+      "type": "object",
+      "properties": {
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "userRole": { "type": "string", "enum": ["student", "parent", "teacher", "staff"] },
+        "phone": { "type": "string", "maxLength": 24 },
+        "email": { "type": "string", "maxLength": 160 },
+        "gradeClass": { "type": "string", "maxLength": 30 },
+        "board": { "type": "string", "maxLength": 30 },
+        "subjects": { "type": "string", "maxLength": 200 },
+        "city": { "type": "string", "maxLength": 80 },
+        "isActive": { "type": "boolean" },
+        "notes": { "type": "string", "maxLength": 600 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "displayName", "userRole", "phone", "email", "gradeClass", "board",
+        "subjects", "city", "isActive", "notes", "ownerId", "createdAt", "updatedAt"
+      ]
+    },
+    "OnlineClassV2": {
+      "title": "OnlineClassV2",
+      "description": "Scheduled or completed 1-to-1 online class session.",
+      "type": "object",
+      "properties": {
+        "classCode": { "type": "string", "minLength": 2, "maxLength": 40, "pattern": "^[A-Z0-9_\\-]+$" },
+        "studentName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "teacherName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "subject": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "gradeClass": { "type": "string", "maxLength": 30 },
+        "board": { "type": "string", "maxLength": 30 },
+        "scheduledDate": { "type": "string", "minLength": 10, "maxLength": 20 },
+        "scheduledTime": { "type": "string", "maxLength": 20 },
+        "durationMinutes": { "type": "number" },
+        "status": { "type": "string", "enum": ["scheduled", "live", "completed", "cancelled", "rescheduled"] },
+        "meetingUrl": { "type": "string", "maxLength": 300 },
+        "notes": { "type": "string", "maxLength": 600 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "classCode", "studentName", "teacherName", "subject", "gradeClass", "board",
+        "scheduledDate", "scheduledTime", "durationMinutes", "status", "meetingUrl",
+        "notes", "ownerId", "createdAt", "updatedAt"
+      ]
+    },
+    "QueryRecord": {
+      "title": "QueryRecord",
+      "description": "Student/parent enquiry and demo lead record.",
+      "type": "object",
+      "properties": {
+        "queryNumber": { "type": "string", "minLength": 1, "maxLength": 40, "pattern": "^[A-Z0-9_\\-]+$" },
+        "leadName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "parentName": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 24 },
+        "email": { "type": "string", "maxLength": 160 },
+        "gradeClass": { "type": "string", "maxLength": 30 },
+        "board": { "type": "string", "maxLength": 30 },
+        "subjects": { "type": "string", "maxLength": 200 },
+        "city": { "type": "string", "maxLength": 80 },
+        "source": { "type": "string", "enum": ["website", "whatsapp", "facebook", "referral", "call", "other"] },
+        "status": { "type": "string", "enum": ["new", "contacted", "demo_scheduled", "converted", "closed"] },
+        "assignedTo": { "type": "string", "maxLength": 120 },
+        "followUpDate": { "type": "string", "maxLength": 20 },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "queryNumber", "leadName", "parentName", "phone", "email", "gradeClass",
+        "board", "subjects", "city", "source", "status", "assignedTo",
+        "followUpDate", "notes", "ownerId", "createdAt", "updatedAt"
+      ]
+    },
+    "TeacherAttendence": {
+      "title": "TeacherAttendence",
+      "description": "Teacher attendance record for scheduled classes.",
+      "type": "object",
+      "properties": {
+        "teacherName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "studentName": { "type": "string", "maxLength": 160 },
+        "subject": { "type": "string", "maxLength": 80 },
+        "attendanceDate": { "type": "string", "minLength": 10, "maxLength": 20 },
+        "checkInTime": { "type": "string", "maxLength": 20 },
+        "checkOutTime": { "type": "string", "maxLength": 20 },
+        "durationMinutes": { "type": "number" },
+        "status": { "type": "string", "enum": ["present", "absent", "late", "excused", "cancelled"] },
+        "remarks": { "type": "string", "maxLength": 600 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "teacherName", "studentName", "subject", "attendanceDate", "checkInTime",
+        "checkOutTime", "durationMinutes", "status", "remarks", "ownerId", "createdAt", "updatedAt"
+      ]
+    },
+    "PaymentAgreement": {
+      "title": "PaymentAgreement",
+      "description": "Signed payment fee agreement between parent and StudiesCorner.",
+      "type": "object",
+      "properties": {
+        "agreementCode": { "type": "string", "minLength": 2, "maxLength": 48, "pattern": "^[A-Z0-9_\\-]+$" },
+        "studentName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "parentName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "parentEmail": { "type": "string", "format": "email", "minLength": 5, "maxLength": 160 },
+        "packageName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "ratePerClass": { "type": "number" },
+        "totalClasses": { "type": "number" },
+        "totalAmount": { "type": "number" },
+        "currency": { "type": "string", "enum": ["INR", "USD", "AED", "GBP"] },
+        "installmentPlan": { "type": "string", "maxLength": 200 },
+        "status": { "type": "string", "enum": ["active", "pending_signature", "completed", "terminated"] },
+        "signedDate": { "type": "string", "minLength": 10, "maxLength": 20 },
+        "validUntil": { "type": "string", "minLength": 10, "maxLength": 20 },
+        "termsSummary": { "type": "string", "maxLength": 1000 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "agreementCode", "studentName", "parentName", "parentEmail", "packageName",
+        "ratePerClass", "totalClasses", "totalAmount", "currency", "installmentPlan",
+        "status", "signedDate", "validUntil", "termsSummary", "ownerId", "createdAt", "updatedAt"
+      ]
+    },
+    "PaymentScreenshot": {
+      "title": "PaymentScreenshot",
+      "description": "Uploaded payment proof / screenshot verification metadata.",
+      "type": "object",
+      "properties": {
+        "screenshotCode": { "type": "string", "minLength": 2, "maxLength": 48, "pattern": "^[A-Z0-9_\\-]+$" },
+        "paymentCode": { "type": "string", "minLength": 2, "maxLength": 48 },
+        "studentName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "amount": { "type": "number" },
+        "currency": { "type": "string", "enum": ["INR", "USD", "AED", "GBP"] },
+        "paymentMethod": { "type": "string", "enum": ["upi", "razorpay", "card", "netbanking", "bank_transfer", "intl_wire", "cash"] },
+        "utrReference": { "type": "string", "maxLength": 120 },
+        "uploadedDate": { "type": "string", "minLength": 10, "maxLength": 20 },
+        "verificationStatus": { "type": "string", "enum": ["pending", "verified", "rejected"] },
+        "verifiedBy": { "type": "string", "maxLength": 160 },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "notes": { "type": "string", "maxLength": 600 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "screenshotCode", "paymentCode", "studentName", "amount", "currency",
+        "paymentMethod", "utrReference", "uploadedDate", "verificationStatus",
+        "verifiedBy", "imageUrl", "notes", "ownerId", "createdAt", "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized admin user directory for RBAC verification."
+    },
+    "/packages/{packageId}": {
+      "schema": { "$ref": "#/entities/TuitionPackage" },
+      "description": "StudiesCorner tuition packages and fee plans."
+    },
+    "/tutors/{tutorId}": {
+      "schema": { "$ref": "#/entities/Tutor" },
+      "description": "Assigned 1-to-1 online tutors."
+    },
+    "/students/{studentId}": {
+      "schema": { "$ref": "#/entities/Student" },
+      "description": "Students (Classes 3-10) and parent contact records."
+    },
+    "/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/Payment" },
+      "description": "Payment records managed at /admin/studiescorner/payment/."
+    },
+    "/refunds/{refundId}": {
+      "schema": { "$ref": "#/entities/RefundRequest" },
+      "description": "Exception refund claims and 45-day SLA workflow records."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable admin audit log entries."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/OrgSettings" },
+      "description": "Organization billing, GST, and currency settings."
+    },
+    "/meta/{metaId}": {
+      "schema": { "$ref": "#/entities/SeedMeta" },
+      "description": "Sentinel state documents such as seedState."
+    },
+    "/appUsers/{appUserId}": {
+      "schema": { "$ref": "#/entities/AppUser" },
+      "description": "Landingpage app users (/admin/landingpage/appuser/)."
+    },
+    "/onlineClasses/{classId}": {
+      "schema": { "$ref": "#/entities/OnlineClassV2" },
+      "description": "Landingpage online class v2s (/admin/landingpage/onlineclassv2/)."
+    },
+    "/queries/{queryId}": {
+      "schema": { "$ref": "#/entities/QueryRecord" },
+      "description": "Landingpage querys (/admin/landingpage/query/)."
+    },
+    "/teacherAttendences/{attendenceId}": {
+      "schema": { "$ref": "#/entities/TeacherAttendence" },
+      "description": "Landingpage teacher attendences (/admin/landingpage/teacherattendence/)."
+    },
+    "/paymentAgreements/{agreementId}": {
+      "schema": { "$ref": "#/entities/PaymentAgreement" },
+      "description": "StudiesCorner payment agreements (/admin/studiescorner/paymentagreement/)."
+    },
+    "/paymentScreenshots/{screenshotId}": {
+      "schema": { "$ref": "#/entities/PaymentScreenshot" },
+      "description": "StudiesCorner payment screenshots (/admin/studiescorner/paymentscreenshot/)."
+    }
+  }
+}

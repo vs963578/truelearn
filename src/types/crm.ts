@@ -1,22 +1,84 @@
 export const LEAD_SOURCES = [
-  { value: 'online', label: 'Online Form' },
-  { value: 'offline', label: 'Offline / Booth' },
+  { value: 'online', label: 'Online' },
+  { value: 'offline', label: 'Offline' },
   { value: 'ai_missed', label: 'AI Missed Call' },
 ] as const;
 
-export type LeadSource = (typeof LEAD_SOURCES)[number]['value'];
+export type LeadSource = string;
+
+export const CRM_LEAD_STAGES = [
+  'New Lead',
+  'Contacting',
+  'Interested',
+  'Not Interested',
+  'Demo Conducted',
+  'Failed',
+  'Solved',
+  'Invalid Lead/Location',
+] as const;
+
+export type CrmLeadStage = (typeof CRM_LEAD_STAGES)[number];
 
 export const LEAD_STATUSES = [
+  ...CRM_LEAD_STAGES,
   'New',
   'Callback',
   'Follow-up',
   'Demo Booked',
   'Enrolled',
-  'Not Interested',
   'Duplicate',
 ] as const;
 
 export type LeadStatus = (typeof LEAD_STATUSES)[number];
+
+export function normalizeLeadStage(status: string | undefined): CrmLeadStage {
+  switch ((status || '').trim()) {
+    case 'New Lead':
+    case 'New':
+      return 'New Lead';
+    case 'Contacting':
+    case 'Callback':
+    case 'Follow-up':
+      return 'Contacting';
+    case 'Interested':
+      return 'Interested';
+    case 'Not Interested':
+      return 'Not Interested';
+    case 'Demo Conducted':
+    case 'Demo Booked':
+      return 'Demo Conducted';
+    case 'Failed':
+      return 'Failed';
+    case 'Solved':
+    case 'Enrolled':
+      return 'Solved';
+    case 'Invalid Lead/Location':
+    case 'Duplicate':
+      return 'Invalid Lead/Location';
+    default:
+      return 'New Lead';
+  }
+}
+
+export const CRM_CITIES = [
+  'Patna',
+  'Delhi',
+  'Pune',
+  'Ranchi',
+  'Bhubaneswar',
+  'Dehradun',
+  'Guwahati',
+  'Lucknow',
+  'Noida',
+  'Gurugram',
+  'Jamshedpur',
+  'Ghaziabad',
+  'Dhanbad',
+  'Cuttack',
+  'Raipur',
+  'Kolkata',
+  'Other',
+] as const;
 
 export const COUNSELORS = [
   'Pintu Kumar Das',
@@ -102,12 +164,15 @@ export const BLUEPRINT_CONSTRAINTS = {
     max: 24,
     pattern: /^[+0-9()\-\s]{7,24}$/,
   },
+  source: { min: 0, max: 60 },
   city: { min: 1, max: 80 },
-  std: { min: 0, max: 32 },
+  std: { min: 0, max: 48 },
   board: { min: 0, max: 120 },
   location: { min: 0, max: 120 },
   school: { min: 0, max: 140 },
   description: { min: 0, max: 1000 },
+  specialRequirement: { min: 0, max: 1000 },
+  latestNote: { min: 0, max: 500 },
   counselor: { min: 0, max: 80 },
   followUpDate: { min: 0, max: 40 },
   remark: { min: 0, max: 500 },
@@ -135,6 +200,8 @@ export interface CrmLeadCreateInput {
   location: string;
   school: string;
   description: string;
+  specialRequirement?: string;
+  latestNote?: string;
   leadStatus: LeadStatus;
   counselor: string;
   followUpDate: string;
@@ -142,6 +209,8 @@ export interface CrmLeadCreateInput {
 
 export interface LeadRecord extends CrmLeadCreateInput {
   id: string;
+  specialRequirement: string;
+  latestNote: string;
   createdAt: Date | null;
   updatedAt: Date | null;
 }

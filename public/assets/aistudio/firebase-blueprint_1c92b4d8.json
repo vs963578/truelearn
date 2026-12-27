@@ -1,0 +1,184 @@
+{
+  "entities": {
+    "StudentDashboard": {
+      "title": "StudentDashboard",
+      "description": "A parent-assigned child learning dashboard scoped by subscription plan.",
+      "type": "object",
+      "properties": {
+        "studentName": {
+          "type": "string",
+          "description": "Child's full name.",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "grade": {
+          "type": "string",
+          "description": "Student grade level.",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "board": {
+          "type": "string",
+          "description": "Academic curriculum or board.",
+          "maxLength": 80
+        },
+        "parentName": {
+          "type": "string",
+          "description": "Assigned parent full name.",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "parentEmail": {
+          "type": "string",
+          "format": "email",
+          "description": "Lowercase Google email of the assigned parent.",
+          "minLength": 3,
+          "maxLength": 150
+        },
+        "tutorName": {
+          "type": "string",
+          "description": "Assigned tutor full name.",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "subjectsLabel": {
+          "type": "string",
+          "description": "Summary of enrolled subjects.",
+          "maxLength": 120
+        },
+        "planId": {
+          "type": "string",
+          "enum": ["starter", "growth", "pro"],
+          "description": "Active subscription tier controlling dashboard entitlements."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "paused"],
+          "description": "Enrollment status."
+        },
+        "spanLabel": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "dateRangeLabel": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "sessions": {
+          "type": "array",
+          "description": "List of session records (max 50 items)."
+        },
+        "analysisReport": {
+          "type": "object",
+          "description": "Latest AI Deep Class Analysis report map (optional for fresh dashboards)."
+        },
+        "ownerAdminUid": {
+          "type": "string",
+          "description": "UID of the admin who provisioned the dashboard.",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "studentName",
+        "grade",
+        "parentName",
+        "parentEmail",
+        "tutorName",
+        "planId",
+        "status",
+        "sessions",
+        "ownerAdminUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "HomeworkSubmissionDoc": {
+      "title": "HomeworkSubmissionDoc",
+      "description": "Homework upload and evaluation record inside a student dashboard.",
+      "type": "object",
+      "properties": {
+        "assignmentTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "fileName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "submittedAt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Pending Review", "Corrected"]
+        },
+        "scoreText": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "feedbackSummary": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "stepEvaluations": {
+          "type": "array"
+        },
+        "submittedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "assignmentTitle",
+        "fileName",
+        "submittedAt",
+        "status",
+        "stepEvaluations",
+        "submittedByUid",
+        "createdAt"
+      ]
+    },
+    "ConnectionCheck": {
+      "title": "ConnectionCheck",
+      "description": "Read-only health probe document at /test/connection.",
+      "type": "object",
+      "properties": {
+        "ok": {
+          "type": "boolean"
+        }
+      }
+    }
+  },
+  "firestore": {
+    "/student_dashboards/{dashboardId}": {
+      "schema": { "$ref": "#/entities/StudentDashboard" },
+      "description": "Per-child learning dashboards assigned to parents and gated by subscription plan."
+    },
+    "/student_dashboards/{dashboardId}/homework/{homeworkId}": {
+      "schema": { "$ref": "#/entities/HomeworkSubmissionDoc" },
+      "description": "Homework submissions scoped under a specific student dashboard."
+    },
+    "/test/connection": {
+      "schema": { "$ref": "#/entities/ConnectionCheck" },
+      "description": "Startup Firestore connectivity check path."
+    }
+  }
+}

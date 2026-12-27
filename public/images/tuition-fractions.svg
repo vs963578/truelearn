@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176" fill="none">
+  <defs>
+    <pattern id="paper" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#d7ab6d" opacity=".34"/></pattern>
+    <g id="wedge">
+      <path d="M0 0V-53A53 53 0 0 1 53 0Z" fill="#ffb842" stroke="#b55c27" stroke-width="2.6" stroke-linejoin="round"/>
+      <path d="M4-5v-42a46 46 0 0 1 42 42Z" fill="#ff922d" stroke="#fff0b7" stroke-width="3.4" stroke-linejoin="round"/>
+      <path d="m8-9 15-30m-12 32 26-19" stroke="#ffe8a4" stroke-width="2" stroke-linecap="round"/>
+      <ellipse cx="18" cy="-24" rx="1.7" ry="3.5" transform="rotate(35 18 -24)" fill="#ffecbb"/>
+    </g>
+  </defs>
+  <rect width="360" height="176" fill="#fff1d6"/><rect width="360" height="176" fill="url(#paper)"/>
+  <ellipse cx="148" cy="139" rx="72" ry="6" fill="#ddba81" opacity=".36"/>
+  <g transform="translate(139 87)">
+    <use href="#wedge" transform="translate(-3 -2) rotate(-90)"/><use href="#wedge" transform="translate(-3 3) rotate(180)"/>
+    <use href="#wedge" transform="translate(2 3) rotate(90)"/><use href="#wedge" transform="translate(26 -14)"/>
+    <path d="M-18-53q-24-30-57-14 18 22 57 14Z" fill="#58915b" stroke="#42684c" stroke-width="2"/>
+    <path d="M-19-53q-22-10-44-12" stroke="#cee2a4" stroke-width="2" stroke-linecap="round"/>
+  </g>
+  <g stroke="#6a5946" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M251 62q-8-19-30-14m5-6-7 6 8 3" fill="none"/>
+    <path d="M238 99h25" fill="none"/>
+  </g>
+  <g fill="#51412f" font-family="Georgia,serif" font-style="italic" font-size="27" text-anchor="middle"><text x="250" y="93">1</text><text x="250" y="123">4</text></g>
+</svg>

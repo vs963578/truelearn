@@ -1,0 +1,217 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'vs963578.advs@gmail.com';
+    }
+
+    function isValidDashboard(data) {
+      return data.keys().hasAll([
+          'studentName',
+          'grade',
+          'parentName',
+          'parentEmail',
+          'tutorName',
+          'planId',
+          'status',
+          'sessions',
+          'ownerAdminUid',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'studentName',
+          'grade',
+          'board',
+          'parentName',
+          'parentEmail',
+          'tutorName',
+          'subjectsLabel',
+          'planId',
+          'status',
+          'spanLabel',
+          'dateRangeLabel',
+          'sessions',
+          'analysisReport',
+          'ownerAdminUid',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.studentName is string && data.studentName.size() >= 1 && data.studentName.size() <= 100
+        && data.grade is string && data.grade.size() >= 1 && data.grade.size() <= 40
+        && (!('board' in data) || (data.board is string && data.board.size() <= 80))
+        && data.parentName is string && data.parentName.size() >= 1 && data.parentName.size() <= 100
+        && data.parentEmail is string && data.parentEmail.size() >= 3 && data.parentEmail.size() <= 150
+        && data.tutorName is string && data.tutorName.size() >= 1 && data.tutorName.size() <= 100
+        && (!('subjectsLabel' in data) || (data.subjectsLabel is string && data.subjectsLabel.size() <= 120))
+        && data.planId in ['starter', 'growth', 'pro']
+        && data.status in ['active', 'paused']
+        && (!('spanLabel' in data) || (data.spanLabel is string && data.spanLabel.size() <= 40))
+        && (!('dateRangeLabel' in data) || (data.dateRangeLabel is string && data.dateRangeLabel.size() <= 80))
+        && data.sessions is list && data.sessions.size() <= 50
+        && (data.sessions.size() == 0 || data.sessions[0] is map)
+        && (!('analysisReport' in data) || data.analysisReport is map)
+        && data.ownerAdminUid is string && data.ownerAdminUid.size() >= 1 && data.ownerAdminUid.size() <= 128;
+    }
+
+    function isValidHomework(data) {
+      return data.keys().hasAll([
+          'assignmentTitle',
+          'fileName',
+          'submittedAt',
+          'status',
+          'stepEvaluations',
+          'submittedByUid',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'assignmentTitle',
+          'fileName',
+          'submittedAt',
+          'status',
+          'scoreText',
+          'feedbackSummary',
+          'stepEvaluations',
+          'submittedByUid',
+          'createdAt'
+        ])
+        && data.assignmentTitle is string && data.assignmentTitle.size() >= 1 && data.assignmentTitle.size() <= 160
+        && data.fileName is string && data.fileName.size() >= 1 && data.fileName.size() <= 160
+        && data.submittedAt is string && data.submittedAt.size() >= 1 && data.submittedAt.size() <= 60
+        && data.status in ['Pending Review', 'Corrected']
+        && (!('scoreText' in data) || (data.scoreText is string && data.scoreText.size() <= 40))
+        && (!('feedbackSummary' in data) || (data.feedbackSummary is string && data.feedbackSummary.size() <= 2000))
+        && data.stepEvaluations is list && data.stepEvaluations.size() <= 20
+        && (data.stepEvaluations.size() == 0 || data.stepEvaluations[0] is map)
+        && data.submittedByUid is string && data.submittedByUid == request.auth.uid;
+    }
+
+    match /test/connection {
+      allow get: if isSignedIn();
+    }
+
+    match /student_dashboards/{dashboardId} {
+      // Single-doc get: Admin or the assigned parent (email verified)
+      allow get: if isValidId(dashboardId) && (
+        isAdmin() ||
+        (isVerifiedUser() && existing().parentEmail == request.auth.token.email)
+      );
+
+      // List queries: Admin can list all; parents can ONLY list their own assigned dashboards
+      allow list: if isAdmin() || (
+        isVerifiedUser() && existing().parentEmail == request.auth.token.email
+      );
+
+      // Only Admin can assign/create dashboards for parents & children
+      allow create: if isAdmin()
+        && isValidId(dashboardId)
+        && isValidDashboard(incoming())
+        && incoming().ownerAdminUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      // Only Admin can change subscription plan, assign sessions, or update enrollment details
+      allow update: if isAdmin()
+        && isValidId(dashboardId)
+        && isValidDashboard(incoming())
+        && incoming().ownerAdminUid == existing().ownerAdminUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'studentName',
+          'grade',
+          'board',
+          'parentName',
+          'parentEmail',
+          'tutorName',
+          'subjectsLabel',
+          'planId',
+          'status',
+          'spanLabel',
+          'dateRangeLabel',
+          'sessions',
+          'analysisReport',
+          'updatedAt'
+        ]);
+
+      // Admin can delete any dashboard; verified parent can delete ONLY their own personal data
+      allow delete: if isValidId(dashboardId) && (
+        isAdmin() ||
+        (isVerifiedUser() && existing().parentEmail == request.auth.token.email)
+      );
+
+      match /homework/{homeworkId} {
+        function parentDash() {
+          return get(/databases/$(database)/documents/student_dashboards/$(dashboardId)).data;
+        }
+        function isDashboardMember() {
+          return isAdmin() || (
+            isVerifiedUser() &&
+            exists(/databases/$(database)/documents/student_dashboards/$(dashboardId)) &&
+            parentDash().parentEmail == request.auth.token.email
+          );
+        }
+        function hasHomeworkEntitlement() {
+          return parentDash().status == 'active' && parentDash().planId in ['growth', 'pro'];
+        }
+
+        allow get: if isValidId(dashboardId) && isValidId(homeworkId) && isDashboardMember();
+        allow list: if isAdmin() || (
+          isVerifiedUser() && existing().submittedByUid == request.auth.uid
+        );
+
+        allow create: if isValidId(dashboardId)
+          && isValidId(homeworkId)
+          && isDashboardMember()
+          && hasHomeworkEntitlement()
+          && isValidHomework(incoming())
+          && incoming().createdAt == request.time;
+
+        allow update: if isAdmin()
+          && isValidId(dashboardId)
+          && isValidId(homeworkId)
+          && isValidHomework(incoming())
+          && incoming().submittedByUid == existing().submittedByUid
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'status',
+            'scoreText',
+            'feedbackSummary',
+            'stepEvaluations'
+          ]);
+
+        // Admin or verified owner/parent deleting their own homework submissions
+        allow delete: if isValidId(dashboardId) && isValidId(homeworkId) && (
+          isAdmin() ||
+          (isVerifiedUser() && existing().submittedByUid == request.auth.uid) ||
+          isDashboardMember()
+        );
+      }
+    }
+  }
+}

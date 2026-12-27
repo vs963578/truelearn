@@ -43,11 +43,12 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
               type="button"
               onClick={() => {
                 this.setState({ hasError: false, message: '' });
-                window.location.hash = '#/';
+                window.history.pushState({}, '', '/');
+                window.dispatchEvent(new PopStateEvent('popstate'));
               }}
-              className="px-4 py-2 text-sm font-semibold text-white bg-blue-700 hover:bg-blue-800 rounded-lg cursor-pointer"
+              className="px-4 py-2 text-sm font-semibold text-white bg-[#1E7E8B] hover:bg-[#155E68] rounded-lg cursor-pointer transition-colors"
             >
-              Return to TrueLearn Home
+              Return to StudiesCorner Home
             </button>
           </div>
         </div>

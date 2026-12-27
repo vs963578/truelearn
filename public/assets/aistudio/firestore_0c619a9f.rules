@@ -1,0 +1,472 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core primitive helpers
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerified() && request.auth.uid == userId;
+    }
+
+    // Entity validation blueprints (no resource/diff calls so safe on create & update)
+    function isValidStudentOverride(data, userId, studentId) {
+      return data.keys().hasAll([
+          'ownerId', 'studentId', 'name', 'userName', 'paymentDay', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'studentId', 'name', 'userName', 'paymentDay', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && data.studentId is string
+        && data.studentId == studentId
+        && data.studentId.size() >= 1
+        && data.studentId.size() <= 32
+        && data.studentId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.name is string
+        && data.name.size() >= 1
+        && data.name.size() <= 160
+        && data.userName is string
+        && data.userName.size() <= 160
+        && data.paymentDay is int
+        && data.paymentDay >= 1
+        && data.paymentDay <= 31
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPaymentRecord(data, userId, recordId) {
+      return data.keys().hasAll([
+          'ownerId', 'studentId', 'studentName', 'userName', 'month', 'year',
+          'paymentDay', 'amount', 'paymentDate', 'note', 'marked', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'studentId', 'studentName', 'userName', 'month', 'year',
+          'paymentDay', 'amount', 'paymentDate', 'note', 'marked', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && data.studentId is string
+        && data.studentId.size() >= 1
+        && data.studentId.size() <= 32
+        && data.studentId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.studentName is string
+        && data.studentName.size() >= 1
+        && data.studentName.size() <= 160
+        && data.userName is string
+        && data.userName.size() <= 160
+        && data.month is int
+        && data.month >= 1
+        && data.month <= 12
+        && data.year is int
+        && data.year >= 2000
+        && data.year <= 2100
+        && recordId == string(data.year) + '_' + string(data.month) + '_' + data.studentId
+        && data.paymentDay is int
+        && data.paymentDay >= 1
+        && data.paymentDay <= 31
+        && (data.amount is int || data.amount is float)
+        && data.amount >= 0
+        && data.amount <= 10000000
+        && data.paymentDate is string
+        && data.paymentDate.size() <= 10
+        && data.paymentDate.matches('^$|^\\d{4}-\\d{2}-\\d{2}$')
+        && data.note is string
+        && data.note.size() <= 300
+        && data.marked is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDiscontinuationRecord(data, userId, recordId) {
+      return data.keys().hasAll([
+          'ownerId', 'studentId', 'studentName', 'userName', 'month', 'year',
+          'amount', 'note', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'studentId', 'studentName', 'userName', 'month', 'year',
+          'amount', 'note', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && data.studentId is string
+        && data.studentId.size() >= 1
+        && data.studentId.size() <= 32
+        && data.studentId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.studentName is string
+        && data.studentName.size() >= 1
+        && data.studentName.size() <= 160
+        && data.userName is string
+        && data.userName.size() <= 160
+        && data.month is int
+        && data.month >= 1
+        && data.month <= 12
+        && data.year is int
+        && data.year >= 2000
+        && data.year <= 2100
+        && recordId == string(data.year) + '_' + string(data.month) + '_' + data.studentId
+        && (data.amount is int || data.amount is float)
+        && data.amount >= 0
+        && data.amount <= 10000000
+        && data.note is string
+        && data.note.size() <= 300
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Student overrides and custom roster entries (isolated per owner for PII safety)
+    match /users/{userId}/studentOverrides/{studentId} {
+      allow get: if isValidId(userId) && isValidId(studentId) && isOwner(userId);
+      allow list: if isValidId(userId) && isOwner(userId) && resource.data.ownerId == request.auth.uid;
+      allow create: if isValidId(userId)
+        && isValidId(studentId)
+        && isOwner(userId)
+        && isValidStudentOverride(incoming(), userId, studentId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isValidId(studentId)
+        && isOwner(userId)
+        && isValidStudentOverride(incoming(), userId, studentId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().studentId == existing().studentId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'userName', 'paymentDay', 'updatedAt']);
+      allow delete: if isValidId(userId) && isValidId(studentId) && isOwner(userId);
+    }
+
+    // Monthly student payment records
+    match /users/{userId}/payments/{recordId} {
+      allow get: if isValidId(userId) && isValidId(recordId) && isOwner(userId);
+      allow list: if isValidId(userId) && isOwner(userId) && resource.data.ownerId == request.auth.uid;
+      allow create: if isValidId(userId)
+        && isValidId(recordId)
+        && isOwner(userId)
+        && isValidPaymentRecord(incoming(), userId, recordId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isValidId(recordId)
+        && isOwner(userId)
+        && isValidPaymentRecord(incoming(), userId, recordId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().studentId == existing().studentId
+        && incoming().month == existing().month
+        && incoming().year == existing().year
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'studentName', 'userName', 'paymentDay', 'amount', 'paymentDate', 'note', 'marked', 'updatedAt'
+        ]);
+      allow delete: if isValidId(userId) && isValidId(recordId) && isOwner(userId);
+    }
+
+    // Monthly student discontinuation records
+    match /users/{userId}/discontinuations/{recordId} {
+      allow get: if isValidId(userId) && isValidId(recordId) && isOwner(userId);
+      allow list: if isValidId(userId) && isOwner(userId) && resource.data.ownerId == request.auth.uid;
+      allow create: if isValidId(userId)
+        && isValidId(recordId)
+        && isOwner(userId)
+        && isValidDiscontinuationRecord(incoming(), userId, recordId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isValidId(recordId)
+        && isOwner(userId)
+        && isValidDiscontinuationRecord(incoming(), userId, recordId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().studentId == existing().studentId
+        && incoming().month == existing().month
+        && incoming().year == existing().year
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'studentName', 'userName', 'amount', 'note', 'updatedAt'
+        ]);
+      allow delete: if isValidId(userId) && isValidId(recordId) && isOwner(userId);
+    }
+
+    function isValidPackageKey(pkg) {
+      return pkg in [
+        'monthly', '2_month', '3_month', '4_month', '5_month', '6_month',
+        '7_month', '8_month', '9_month', '10_month', '11_month', '12_month'
+      ];
+    }
+
+    function isValidWorkbookStatus(status) {
+      return status in ['overdue', 'paid', 'due_today', 'upcoming'];
+    }
+
+    function isValidWorkbookInstallment(data, userId, installmentId) {
+      return data.keys().hasAll([
+          'ownerId', 'installmentId', 'customerId', 'studentName', 'parentName', 'phone',
+          'dueDate', 'packageKey', 'packageLabel', 'installmentLabel', 'periodLabel',
+          'amount', 'paid', 'comment', 'status', 'isUrgent', 'isDiscontinued',
+          'isCarryover', 'isCustom', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'installmentId', 'customerId', 'studentName', 'parentName', 'phone',
+          'dueDate', 'packageKey', 'packageLabel', 'installmentLabel', 'periodLabel',
+          'amount', 'paid', 'comment', 'status', 'isUrgent', 'isDiscontinued',
+          'isCarryover', 'isCustom', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && data.installmentId is string
+        && data.installmentId == installmentId
+        && data.installmentId.size() >= 1
+        && data.installmentId.size() <= 64
+        && data.installmentId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.customerId is string
+        && data.customerId.size() >= 1
+        && data.customerId.size() <= 64
+        && data.customerId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.studentName is string
+        && data.studentName.size() >= 1
+        && data.studentName.size() <= 160
+        && data.parentName is string
+        && data.parentName.size() <= 160
+        && data.phone is string
+        && data.phone.size() <= 40
+        && data.dueDate is string
+        && data.dueDate.size() == 10
+        && data.dueDate.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && data.packageKey is string
+        && isValidPackageKey(data.packageKey)
+        && data.packageLabel is string
+        && data.packageLabel.size() >= 1
+        && data.packageLabel.size() <= 32
+        && data.installmentLabel is string
+        && data.installmentLabel.size() >= 1
+        && data.installmentLabel.size() <= 60
+        && data.periodLabel is string
+        && data.periodLabel.size() <= 120
+        && (data.amount is int || data.amount is float)
+        && data.amount >= 0
+        && data.amount <= 10000000
+        && (data.paid is int || data.paid is float)
+        && data.paid >= 0
+        && data.paid <= 10000000
+        && data.comment is string
+        && data.comment.size() <= 1000
+        && data.status is string
+        && isValidWorkbookStatus(data.status)
+        && data.isUrgent is bool
+        && data.isDiscontinued is bool
+        && data.isCarryover is bool
+        && data.isCustom is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidWorkbookCustomer(data, userId, customerId) {
+      return data.keys().hasAll([
+          'ownerId', 'customerId', 'studentName', 'parentName', 'phone',
+          'packageKey', 'amount', 'startDate', 'isDiscontinued', 'isCustom',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'customerId', 'studentName', 'parentName', 'phone',
+          'packageKey', 'amount', 'startDate', 'isDiscontinued', 'isCustom',
+          'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && data.customerId is string
+        && data.customerId == customerId
+        && data.customerId.size() >= 1
+        && data.customerId.size() <= 64
+        && data.customerId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.studentName is string
+        && data.studentName.size() >= 1
+        && data.studentName.size() <= 160
+        && data.parentName is string
+        && data.parentName.size() <= 160
+        && data.phone is string
+        && data.phone.size() <= 40
+        && data.packageKey is string
+        && isValidPackageKey(data.packageKey)
+        && (data.amount is int || data.amount is float)
+        && data.amount >= 0
+        && data.amount <= 10000000
+        && data.startDate is string
+        && data.startDate.size() == 10
+        && data.startDate.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && data.isDiscontinued is bool
+        && data.isCustom is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Monthly payments workbook installment overrides and custom records
+    match /users/{userId}/workbookInstallments/{installmentId} {
+      allow get: if isValidId(userId) && isValidId(installmentId) && isOwner(userId);
+      allow list: if isValidId(userId) && isOwner(userId) && resource.data.ownerId == request.auth.uid;
+      allow create: if isValidId(userId)
+        && isValidId(installmentId)
+        && isOwner(userId)
+        && isValidWorkbookInstallment(incoming(), userId, installmentId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isValidId(installmentId)
+        && isOwner(userId)
+        && isValidWorkbookInstallment(incoming(), userId, installmentId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().installmentId == existing().installmentId
+        && incoming().customerId == existing().customerId
+        && incoming().isCustom == existing().isCustom
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'studentName', 'parentName', 'phone', 'dueDate', 'packageKey', 'packageLabel',
+          'installmentLabel', 'periodLabel', 'amount', 'paid', 'comment', 'status',
+          'isUrgent', 'isDiscontinued', 'isCarryover', 'updatedAt'
+        ]);
+      allow delete: if isValidId(userId) && isValidId(installmentId) && isOwner(userId);
+    }
+
+    // Monthly payments workbook customer overrides and custom customers
+    match /users/{userId}/workbookCustomers/{customerId} {
+      allow get: if isValidId(userId) && isValidId(customerId) && isOwner(userId);
+      allow list: if isValidId(userId) && isOwner(userId) && resource.data.ownerId == request.auth.uid;
+      allow create: if isValidId(userId)
+        && isValidId(customerId)
+        && isOwner(userId)
+        && isValidWorkbookCustomer(incoming(), userId, customerId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isValidId(customerId)
+        && isOwner(userId)
+        && isValidWorkbookCustomer(incoming(), userId, customerId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().customerId == existing().customerId
+        && incoming().isCustom == existing().isCustom
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'studentName', 'parentName', 'phone', 'packageKey', 'amount',
+          'startDate', 'isDiscontinued', 'updatedAt'
+        ]);
+      allow delete: if isValidId(userId) && isValidId(customerId) && isOwner(userId);
+    }
+
+    function isValidAdminModelKey(modelKey) {
+      return modelKey in [
+        'online_class_v2', 'query', 'student_payment_record', 'teacher_attendence'
+      ];
+    }
+
+    function isValidAdminModelStatus(modelKey, status) {
+      return (modelKey == 'online_class_v2' && status in ['scheduled', 'completed', 'cancelled'])
+        || (modelKey == 'query' && status in ['new', 'follow_up', 'converted', 'closed'])
+        || (modelKey == 'student_payment_record' && status in ['paid', 'pending', 'overdue', 'partial'])
+        || (modelKey == 'teacher_attendence' && status in ['present', 'absent', 'late', 'excused']);
+    }
+
+    function isValidAdminModelRecord(data, userId, recordId) {
+      return data.keys().hasAll([
+          'ownerId', 'recordId', 'modelKey', 'title', 'secondary', 'subject',
+          'contact', 'recordDate', 'numericValue', 'status', 'notes',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'recordId', 'modelKey', 'title', 'secondary', 'subject',
+          'contact', 'recordDate', 'numericValue', 'status', 'notes',
+          'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && data.recordId is string
+        && data.recordId == recordId
+        && data.recordId.size() >= 1
+        && data.recordId.size() <= 64
+        && data.recordId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.modelKey is string
+        && isValidAdminModelKey(data.modelKey)
+        && data.title is string
+        && data.title.size() >= 1
+        && data.title.size() <= 160
+        && data.secondary is string
+        && data.secondary.size() <= 160
+        && data.subject is string
+        && data.subject.size() <= 120
+        && data.contact is string
+        && data.contact.size() <= 200
+        && data.recordDate is string
+        && data.recordDate.size() == 10
+        && data.recordDate.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && (data.numericValue is int || data.numericValue is float)
+        && data.numericValue >= 0
+        && data.numericValue <= 10000000
+        && data.status is string
+        && isValidAdminModelStatus(data.modelKey, data.status)
+        && data.notes is string
+        && data.notes.size() <= 1000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Django Admin Landingpage models (Online class v2s, Querys, Student payment records, Teacher attendences)
+    match /users/{userId}/adminRecords/{recordId} {
+      allow get: if isValidId(userId) && isValidId(recordId) && isOwner(userId);
+      allow list: if isValidId(userId) && isOwner(userId) && resource.data.ownerId == request.auth.uid;
+      allow create: if isValidId(userId)
+        && isValidId(recordId)
+        && isOwner(userId)
+        && isValidAdminModelRecord(incoming(), userId, recordId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isValidId(recordId)
+        && isOwner(userId)
+        && isValidAdminModelRecord(incoming(), userId, recordId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().recordId == existing().recordId
+        && incoming().modelKey == existing().modelKey
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'secondary', 'subject', 'contact', 'recordDate',
+          'numericValue', 'status', 'notes', 'updatedAt'
+        ]);
+      allow delete: if isValidId(userId) && isValidId(recordId) && isOwner(userId);
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Class Intelligence",
+  "description": "AI-powered learning analytics, adaptive worksheet generator, and parent assistant for 1-on-1 online tutoring.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

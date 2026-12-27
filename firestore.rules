@@ -1,4 +1,5 @@
 rules_version = '2';
+
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -7,11 +8,9 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
-    // Reusable hardened primitives
-    function isValidId(id) {
-      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
-    }
-
+    // ------------------------------------------------------------------
+    // Reusable Hardened Primitives & RBAC Helpers
+    // ------------------------------------------------------------------
     function incoming() {
       return request.resource.data;
     }
@@ -28,6 +27,14 @@ service cloud.firestore {
       return isSignedIn() && request.auth.token.email_verified == true;
     }
 
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isBootstrapAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'vs963578.advs@gmail.com';
+    }
+
     function isAdmin() {
       return isVerifiedUser() && (
         request.auth.token.email == 'vs963578.advs@gmail.com' ||
@@ -35,18 +42,56 @@ service cloud.firestore {
       );
     }
 
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidEmail(val) {
+      return isValidString(val, 5, 160) && val.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$');
+    }
+
+    function isValidCode(val, minLen, maxLen) {
+      return isValidString(val, minLen, maxLen) && val.matches('^[A-Z0-9_\\-]+$');
+    }
+
+    function isValidInvoiceNo(val) {
+      return isValidString(val, 3, 48) && val.matches('^[A-Z0-9_\\-/]+$');
+    }
+
+    function isValidCurrency(val) {
+      return val in ['INR', 'USD', 'AED', 'GBP'];
+    }
+
+    function isValidBoard(val) {
+      return val in ['CBSE', 'ICSE', 'IGCSE', 'IB', 'State Board'];
+    }
+
+    function isValidStringList(arr, maxLen) {
+      return arr is list && arr.size() <= maxLen && (arr.size() == 0 || arr[0] is string);
+    }
+
+    // ------------------------------------------------------------------
+    // CRM Entity Validators (Public Website + /crm)
+    // ------------------------------------------------------------------
     function isValidSource(val) {
-      return val is string && val.size() <= 20 && val in ['online', 'offline', 'ai_missed'];
+      return val is string && val.size() <= 60;
     }
 
     function isValidLeadStatus(val) {
       return val is string && val.size() <= 32 && val in [
+        'New Lead',
+        'Contacting',
+        'Interested',
+        'Not Interested',
+        'Demo Conducted',
+        'Failed',
+        'Solved',
+        'Invalid Lead/Location',
         'New',
         'Callback',
         'Follow-up',
         'Demo Booked',
         'Enrolled',
-        'Not Interested',
         'Duplicate'
       ];
     }
@@ -59,19 +104,21 @@ service cloud.firestore {
       ]) &&
       data.keys().hasOnly([
         'name', 'contact', 'source', 'city', 'std', 'board',
-        'location', 'school', 'description', 'leadStatus',
-        'counselor', 'followUpDate', 'createdAt', 'updatedAt'
+        'location', 'school', 'description', 'specialRequirement',
+        'latestNote', 'leadStatus', 'counselor', 'followUpDate',
+        'createdAt', 'updatedAt'
       ]) &&
       data.name is string && data.name.size() >= 2 && data.name.size() <= 100 &&
-      data.contact is string && data.contact.size() >= 7 && data.contact.size() <= 24 &&
-      data.contact.matches('^[+0-9()\\-\\s]{7,24}$') &&
+      data.contact is string && data.contact.size() >= 3 && data.contact.size() <= 32 &&
       isValidSource(data.source) &&
       data.city is string && data.city.size() >= 1 && data.city.size() <= 80 &&
-      data.std is string && data.std.size() <= 32 &&
+      data.std is string && data.std.size() <= 48 &&
       data.board is string && data.board.size() <= 120 &&
       data.location is string && data.location.size() <= 120 &&
       data.school is string && data.school.size() <= 140 &&
       data.description is string && data.description.size() <= 1000 &&
+      (!('specialRequirement' in data) || (data.specialRequirement is string && data.specialRequirement.size() <= 1000)) &&
+      (!('latestNote' in data) || (data.latestNote is string && data.latestNote.size() <= 500)) &&
       isValidLeadStatus(data.leadStatus) &&
       data.counselor is string && data.counselor.size() <= 80 &&
       data.followUpDate is string && data.followUpDate.size() <= 40 &&
@@ -91,7 +138,7 @@ service cloud.firestore {
         data.createdAt is timestamp;
     }
 
-    function isValidAdminUser(data) {
+    function isValidCrmAdminUser(data) {
       return data.keys().hasAll(['email', 'displayName', 'role', 'addedBy', 'createdAt']) &&
         data.keys().hasOnly(['email', 'displayName', 'role', 'addedBy', 'createdAt']) &&
         data.email is string && data.email.size() >= 5 && data.email.size() <= 160 &&
@@ -111,7 +158,431 @@ service cloud.firestore {
         data.updatedAt is timestamp;
     }
 
-    // Leads collection: public visitors can create valid New leads; only verified CRM admins can read/update/delete
+    // ------------------------------------------------------------------
+    // Payment Admin Entity Validators (/admin)
+    // ------------------------------------------------------------------
+    function isValidPortalAdminUser(data) {
+      return data.keys().hasAll([
+        'uid', 'email', 'displayName', 'role', 'isActive',
+        'createdBy', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'uid', 'email', 'displayName', 'role', 'isActive',
+        'createdBy', 'createdAt', 'updatedAt'
+      ])
+      && isValidId(data.uid)
+      && isValidEmail(data.email)
+      && isValidString(data.displayName, 1, 120)
+      && data.role in ['super_admin', 'finance_admin', 'operations_admin', 'viewer']
+      && data.isActive is bool
+      && isValidId(data.createdBy)
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidPackage(data) {
+      return data.keys().hasAll([
+        'code', 'name', 'durationMonths', 'classesPerWeek', 'totalClasses',
+        'ratePerClassInr', 'baseAmountInr', 'gstPercent', 'subjectsSummary',
+        'isActive', 'description', 'ownerId', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'code', 'name', 'durationMonths', 'classesPerWeek', 'totalClasses',
+        'ratePerClassInr', 'baseAmountInr', 'gstPercent', 'subjectsSummary',
+        'isActive', 'description', 'ownerId', 'createdAt', 'updatedAt'
+      ])
+      && isValidCode(data.code, 2, 40)
+      && isValidString(data.name, 2, 120)
+      && data.durationMonths is number && data.durationMonths >= 0 && data.durationMonths <= 36
+      && data.classesPerWeek is number && data.classesPerWeek >= 1 && data.classesPerWeek <= 14
+      && data.totalClasses is number && data.totalClasses >= 1 && data.totalClasses <= 1000
+      && data.ratePerClassInr is number && data.ratePerClassInr >= 0 && data.ratePerClassInr <= 50000
+      && data.baseAmountInr is number && data.baseAmountInr >= 0 && data.baseAmountInr <= 5000000
+      && data.gstPercent is number && data.gstPercent >= 0 && data.gstPercent <= 28
+      && isValidString(data.subjectsSummary, 1, 200)
+      && data.isActive is bool
+      && isValidString(data.description, 0, 600)
+      && isValidId(data.ownerId)
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidTutor(data) {
+      return data.keys().hasAll([
+        'tutorCode', 'fullName', 'email', 'phone', 'subjects', 'boards',
+        'payoutPerClassInr', 'city', 'isActive', 'isVerified',
+        'ownerId', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'tutorCode', 'fullName', 'email', 'phone', 'subjects', 'boards',
+        'payoutPerClassInr', 'city', 'isActive', 'isVerified',
+        'ownerId', 'createdAt', 'updatedAt'
+      ])
+      && isValidCode(data.tutorCode, 2, 40)
+      && isValidString(data.fullName, 2, 120)
+      && isValidEmail(data.email)
+      && isValidString(data.phone, 6, 24)
+      && isValidStringList(data.subjects, 10)
+      && isValidStringList(data.boards, 6)
+      && data.payoutPerClassInr is number && data.payoutPerClassInr >= 0 && data.payoutPerClassInr <= 20000
+      && isValidString(data.city, 0, 80)
+      && data.isActive is bool
+      && data.isVerified is bool
+      && isValidId(data.ownerId)
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidStudent(data) {
+      return data.keys().hasAll([
+        'studentCode', 'fullName', 'parentName', 'parentEmail', 'parentPhone',
+        'gradeClass', 'board', 'schoolName', 'subjects', 'city', 'country',
+        'tutorId', 'tutorName', 'activePackageId', 'activePackageName',
+        'status', 'notes', 'ownerId', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'studentCode', 'fullName', 'parentName', 'parentEmail', 'parentPhone',
+        'gradeClass', 'board', 'schoolName', 'subjects', 'city', 'country',
+        'tutorId', 'tutorName', 'activePackageId', 'activePackageName',
+        'status', 'notes', 'ownerId', 'createdAt', 'updatedAt'
+      ])
+      && isValidCode(data.studentCode, 2, 40)
+      && isValidString(data.fullName, 2, 120)
+      && isValidString(data.parentName, 2, 120)
+      && isValidEmail(data.parentEmail)
+      && isValidString(data.parentPhone, 6, 24)
+      && data.gradeClass in ['Class 3', 'Class 4', 'Class 5', 'Class 6', 'Class 7', 'Class 8', 'Class 9', 'Class 10']
+      && isValidBoard(data.board)
+      && isValidString(data.schoolName, 0, 160)
+      && isValidStringList(data.subjects, 10)
+      && isValidString(data.city, 0, 80)
+      && isValidString(data.country, 0, 80)
+      && isValidString(data.tutorId, 0, 128)
+      && isValidString(data.tutorName, 0, 120)
+      && isValidString(data.activePackageId, 0, 128)
+      && isValidString(data.activePackageName, 0, 120)
+      && data.status in ['active', 'trial', 'paused', 'churned']
+      && isValidString(data.notes, 0, 1000)
+      && isValidId(data.ownerId)
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidPayment(data) {
+      return data.keys().hasAll([
+        'paymentCode', 'invoiceNumber', 'studentId', 'studentName', 'parentName',
+        'parentEmail', 'parentPhone', 'gradeClass', 'board', 'tutorName',
+        'packageId', 'packageName', 'totalClasses', 'ratePerClassInr', 'currency',
+        'exchangeRateToInr', 'subtotalAmount', 'discountAmount', 'gstEnabled',
+        'gstPercent', 'gstAmount', 'totalAmount', 'amountPaid', 'refundedAmount',
+        'balanceDue', 'amountInr', 'status', 'paymentMethod', 'gatewayPaymentId',
+        'gatewayOrderId', 'utrReference', 'paymentDate', 'dueDate', 'billingStart',
+        'billingEnd', 'isVerified', 'verifiedBy', 'notes', 'ownerId', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'paymentCode', 'invoiceNumber', 'studentId', 'studentName', 'parentName',
+        'parentEmail', 'parentPhone', 'gradeClass', 'board', 'tutorName',
+        'packageId', 'packageName', 'totalClasses', 'ratePerClassInr', 'currency',
+        'exchangeRateToInr', 'subtotalAmount', 'discountAmount', 'gstEnabled',
+        'gstPercent', 'gstAmount', 'totalAmount', 'amountPaid', 'refundedAmount',
+        'balanceDue', 'amountInr', 'status', 'paymentMethod', 'gatewayPaymentId',
+        'gatewayOrderId', 'utrReference', 'paymentDate', 'dueDate', 'billingStart',
+        'billingEnd', 'isVerified', 'verifiedBy', 'notes', 'ownerId', 'createdAt', 'updatedAt'
+      ])
+      && isValidCode(data.paymentCode, 3, 48)
+      && isValidInvoiceNo(data.invoiceNumber)
+      && isValidId(data.studentId)
+      && isValidString(data.studentName, 2, 120)
+      && isValidString(data.parentName, 2, 120)
+      && isValidEmail(data.parentEmail)
+      && isValidString(data.parentPhone, 6, 24)
+      && isValidString(data.gradeClass, 0, 20)
+      && isValidBoard(data.board)
+      && isValidString(data.tutorName, 0, 120)
+      && isValidString(data.packageId, 0, 128)
+      && isValidString(data.packageName, 2, 120)
+      && data.totalClasses is number && data.totalClasses >= 0 && data.totalClasses <= 1000
+      && data.ratePerClassInr is number && data.ratePerClassInr >= 0 && data.ratePerClassInr <= 50000
+      && isValidCurrency(data.currency)
+      && data.exchangeRateToInr is number && data.exchangeRateToInr > 0 && data.exchangeRateToInr <= 500
+      && data.subtotalAmount is number && data.subtotalAmount >= 0 && data.subtotalAmount <= 10000000
+      && data.discountAmount is number && data.discountAmount >= 0 && data.discountAmount <= 10000000
+      && data.gstEnabled is bool
+      && data.gstPercent is number && data.gstPercent >= 0 && data.gstPercent <= 28
+      && data.gstAmount is number && data.gstAmount >= 0 && data.gstAmount <= 10000000
+      && data.totalAmount is number && data.totalAmount >= 0 && data.totalAmount <= 10000000
+      && data.amountPaid is number && data.amountPaid >= 0 && data.amountPaid <= 10000000
+      && data.refundedAmount is number && data.refundedAmount >= 0 && data.refundedAmount <= 10000000
+      && data.balanceDue is number && data.balanceDue >= 0 && data.balanceDue <= 10000000
+      && data.amountInr is number && data.amountInr >= 0 && data.amountInr <= 50000000
+      && data.status in ['paid', 'pending', 'partially_paid', 'failed', 'refunded', 'overdue']
+      && data.paymentMethod in ['upi', 'razorpay', 'card', 'netbanking', 'bank_transfer', 'intl_wire', 'cash']
+      && isValidString(data.gatewayPaymentId, 0, 120)
+      && isValidString(data.gatewayOrderId, 0, 120)
+      && isValidString(data.utrReference, 0, 120)
+      && isValidString(data.paymentDate, 10, 20)
+      && isValidString(data.dueDate, 10, 20)
+      && isValidString(data.billingStart, 0, 20)
+      && isValidString(data.billingEnd, 0, 20)
+      && data.isVerified is bool
+      && isValidString(data.verifiedBy, 0, 160)
+      && isValidString(data.notes, 0, 1000)
+      && isValidId(data.ownerId)
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidRefund(data) {
+      return data.keys().hasAll([
+        'refundCode', 'paymentId', 'paymentCode', 'studentName', 'parentEmail',
+        'requestedAmount', 'currency', 'reasonCategory', 'description', 'status',
+        'requestedDate', 'slaDueDate', 'resolutionNote', 'ownerId', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'refundCode', 'paymentId', 'paymentCode', 'studentName', 'parentEmail',
+        'requestedAmount', 'currency', 'reasonCategory', 'description', 'status',
+        'requestedDate', 'slaDueDate', 'resolutionNote', 'ownerId', 'createdAt', 'updatedAt'
+      ])
+      && isValidCode(data.refundCode, 3, 48)
+      && isValidId(data.paymentId)
+      && isValidString(data.paymentCode, 3, 48)
+      && isValidString(data.studentName, 2, 120)
+      && isValidEmail(data.parentEmail)
+      && data.requestedAmount is number && data.requestedAmount >= 0 && data.requestedAmount <= 10000000
+      && isValidCurrency(data.currency)
+      && data.reasonCategory in ['wrong_commitment', 'service_failure_60d', 'duplicate_payment', 'unauthorized_charge', 'other']
+      && isValidString(data.description, 5, 1000)
+      && data.status in ['requested', 'under_review', 'approved', 'rejected', 'processed']
+      && isValidString(data.requestedDate, 10, 20)
+      && isValidString(data.slaDueDate, 10, 20)
+      && isValidString(data.resolutionNote, 0, 600)
+      && isValidId(data.ownerId)
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidAuditLog(data) {
+      return data.keys().hasAll([
+        'actionFlag', 'modelName', 'objectId', 'objectRepr',
+        'changeMessage', 'actorEmail', 'actorUid', 'createdAt'
+      ])
+      && data.keys().hasOnly([
+        'actionFlag', 'modelName', 'objectId', 'objectRepr',
+        'changeMessage', 'actorEmail', 'actorUid', 'createdAt'
+      ])
+      && data.actionFlag in ['ADD', 'CHANGE', 'DELETE', 'VERIFY', 'REFUND', 'BULK', 'SEED']
+      && isValidString(data.modelName, 2, 60)
+      && isValidString(data.objectId, 1, 128)
+      && isValidString(data.objectRepr, 1, 180)
+      && isValidString(data.changeMessage, 1, 600)
+      && isValidEmail(data.actorEmail)
+      && isValidId(data.actorUid)
+      && data.createdAt is timestamp;
+    }
+
+    function isValidOrgSettings(data) {
+      return data.keys().hasAll([
+        'companyName', 'gstin', 'sacCode', 'defaultGstPercent', 'supportEmail',
+        'supportPhone', 'enquiryPhone', 'address', 'jurisdiction', 'refundSlaDays',
+        'invoicePrefix', 'usdToInr', 'aedToInr', 'gbpToInr', 'ownerId', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'companyName', 'gstin', 'sacCode', 'defaultGstPercent', 'supportEmail',
+        'supportPhone', 'enquiryPhone', 'address', 'jurisdiction', 'refundSlaDays',
+        'invoicePrefix', 'usdToInr', 'aedToInr', 'gbpToInr', 'ownerId', 'updatedAt'
+      ])
+      && isValidString(data.companyName, 2, 160)
+      && isValidString(data.gstin, 0, 32)
+      && isValidString(data.sacCode, 0, 20)
+      && data.defaultGstPercent is number && data.defaultGstPercent >= 0 && data.defaultGstPercent <= 28
+      && isValidEmail(data.supportEmail)
+      && isValidString(data.supportPhone, 0, 32)
+      && isValidString(data.enquiryPhone, 0, 32)
+      && isValidString(data.address, 0, 300)
+      && isValidString(data.jurisdiction, 0, 160)
+      && data.refundSlaDays is number && data.refundSlaDays >= 1 && data.refundSlaDays <= 180
+      && isValidString(data.invoicePrefix, 0, 20)
+      && data.usdToInr is number && data.usdToInr > 0 && data.usdToInr <= 500
+      && data.aedToInr is number && data.aedToInr > 0 && data.aedToInr <= 500
+      && data.gbpToInr is number && data.gbpToInr > 0 && data.gbpToInr <= 500
+      && isValidId(data.ownerId)
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidSeedMeta(data) {
+      return data.keys().hasAll(['seeded', 'seededBy', 'seededAt'])
+      && data.keys().hasOnly(['seeded', 'seededBy', 'seededAt'])
+      && data.seeded is bool
+      && isValidId(data.seededBy)
+      && data.seededAt is timestamp;
+    }
+
+    function isValidAppUser(data) {
+      return data.keys().hasAll([
+        'displayName', 'userRole', 'phone', 'email', 'gradeClass', 'board',
+        'subjects', 'city', 'isActive', 'notes', 'ownerId', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'displayName', 'userRole', 'phone', 'email', 'gradeClass', 'board',
+        'subjects', 'city', 'isActive', 'notes', 'ownerId', 'createdAt', 'updatedAt'
+      ])
+      && isValidString(data.displayName, 1, 160)
+      && data.userRole in ['student', 'parent', 'teacher', 'staff']
+      && isValidString(data.phone, 0, 24)
+      && isValidString(data.email, 0, 160)
+      && isValidString(data.gradeClass, 0, 30)
+      && isValidString(data.board, 0, 30)
+      && isValidString(data.subjects, 0, 200)
+      && isValidString(data.city, 0, 80)
+      && data.isActive is bool
+      && isValidString(data.notes, 0, 600)
+      && isValidId(data.ownerId)
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidOnlineClass(data) {
+      return data.keys().hasAll([
+        'classCode', 'studentName', 'teacherName', 'subject', 'gradeClass', 'board',
+        'scheduledDate', 'scheduledTime', 'durationMinutes', 'status', 'meetingUrl',
+        'notes', 'ownerId', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'classCode', 'studentName', 'teacherName', 'subject', 'gradeClass', 'board',
+        'scheduledDate', 'scheduledTime', 'durationMinutes', 'status', 'meetingUrl',
+        'notes', 'ownerId', 'createdAt', 'updatedAt'
+      ])
+      && isValidCode(data.classCode, 2, 40)
+      && isValidString(data.studentName, 1, 160)
+      && isValidString(data.teacherName, 1, 160)
+      && isValidString(data.subject, 1, 80)
+      && isValidString(data.gradeClass, 0, 30)
+      && isValidString(data.board, 0, 30)
+      && isValidString(data.scheduledDate, 10, 20)
+      && isValidString(data.scheduledTime, 0, 20)
+      && data.durationMinutes is number && data.durationMinutes >= 0 && data.durationMinutes <= 600
+      && data.status in ['scheduled', 'live', 'completed', 'cancelled', 'rescheduled']
+      && isValidString(data.meetingUrl, 0, 300)
+      && isValidString(data.notes, 0, 600)
+      && isValidId(data.ownerId)
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidQueryRecord(data) {
+      return data.keys().hasAll([
+        'queryNumber', 'leadName', 'parentName', 'phone', 'email', 'gradeClass',
+        'board', 'subjects', 'city', 'source', 'status', 'assignedTo',
+        'followUpDate', 'notes', 'ownerId', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'queryNumber', 'leadName', 'parentName', 'phone', 'email', 'gradeClass',
+        'board', 'subjects', 'city', 'source', 'status', 'assignedTo',
+        'followUpDate', 'notes', 'ownerId', 'createdAt', 'updatedAt'
+      ])
+      && isValidCode(data.queryNumber, 1, 40)
+      && isValidString(data.leadName, 1, 160)
+      && isValidString(data.parentName, 0, 160)
+      && isValidString(data.phone, 0, 24)
+      && isValidString(data.email, 0, 160)
+      && isValidString(data.gradeClass, 0, 30)
+      && isValidString(data.board, 0, 30)
+      && isValidString(data.subjects, 0, 200)
+      && isValidString(data.city, 0, 80)
+      && data.source in ['website', 'whatsapp', 'facebook', 'referral', 'call', 'other']
+      && data.status in ['new', 'contacted', 'demo_scheduled', 'converted', 'closed']
+      && isValidString(data.assignedTo, 0, 120)
+      && isValidString(data.followUpDate, 0, 20)
+      && isValidString(data.notes, 0, 1000)
+      && isValidId(data.ownerId)
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidTeacherAttendence(data) {
+      return data.keys().hasAll([
+        'teacherName', 'studentName', 'subject', 'attendanceDate', 'checkInTime',
+        'checkOutTime', 'durationMinutes', 'status', 'remarks', 'ownerId', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'teacherName', 'studentName', 'subject', 'attendanceDate', 'checkInTime',
+        'checkOutTime', 'durationMinutes', 'status', 'remarks', 'ownerId', 'createdAt', 'updatedAt'
+      ])
+      && isValidString(data.teacherName, 1, 160)
+      && isValidString(data.studentName, 0, 160)
+      && isValidString(data.subject, 0, 80)
+      && isValidString(data.attendanceDate, 10, 20)
+      && isValidString(data.checkInTime, 0, 20)
+      && isValidString(data.checkOutTime, 0, 20)
+      && data.durationMinutes is number && data.durationMinutes >= 0 && data.durationMinutes <= 1440
+      && data.status in ['present', 'absent', 'late', 'excused', 'cancelled']
+      && isValidString(data.remarks, 0, 600)
+      && isValidId(data.ownerId)
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidPaymentAgreement(data) {
+      return data.keys().hasAll([
+        'agreementCode', 'studentName', 'parentName', 'parentEmail', 'packageName',
+        'ratePerClass', 'totalClasses', 'totalAmount', 'currency', 'installmentPlan',
+        'status', 'signedDate', 'validUntil', 'termsSummary', 'ownerId', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'agreementCode', 'studentName', 'parentName', 'parentEmail', 'packageName',
+        'ratePerClass', 'totalClasses', 'totalAmount', 'currency', 'installmentPlan',
+        'status', 'signedDate', 'validUntil', 'termsSummary', 'ownerId', 'createdAt', 'updatedAt'
+      ])
+      && isValidCode(data.agreementCode, 2, 48)
+      && isValidString(data.studentName, 1, 160)
+      && isValidString(data.parentName, 1, 160)
+      && isValidEmail(data.parentEmail)
+      && isValidString(data.packageName, 2, 120)
+      && data.ratePerClass is number && data.ratePerClass >= 0 && data.ratePerClass <= 50000
+      && data.totalClasses is number && data.totalClasses >= 0 && data.totalClasses <= 1000
+      && data.totalAmount is number && data.totalAmount >= 0 && data.totalAmount <= 10000000
+      && isValidCurrency(data.currency)
+      && isValidString(data.installmentPlan, 0, 200)
+      && data.status in ['active', 'pending_signature', 'completed', 'terminated']
+      && isValidString(data.signedDate, 10, 20)
+      && isValidString(data.validUntil, 10, 20)
+      && isValidString(data.termsSummary, 0, 1000)
+      && isValidId(data.ownerId)
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidPaymentScreenshot(data) {
+      return data.keys().hasAll([
+        'screenshotCode', 'paymentCode', 'studentName', 'amount', 'currency',
+        'paymentMethod', 'utrReference', 'uploadedDate', 'verificationStatus',
+        'verifiedBy', 'imageUrl', 'notes', 'ownerId', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'screenshotCode', 'paymentCode', 'studentName', 'amount', 'currency',
+        'paymentMethod', 'utrReference', 'uploadedDate', 'verificationStatus',
+        'verifiedBy', 'imageUrl', 'notes', 'ownerId', 'createdAt', 'updatedAt'
+      ])
+      && isValidCode(data.screenshotCode, 2, 48)
+      && isValidString(data.paymentCode, 2, 48)
+      && isValidString(data.studentName, 1, 160)
+      && data.amount is number && data.amount >= 0 && data.amount <= 10000000
+      && isValidCurrency(data.currency)
+      && data.paymentMethod in ['upi', 'razorpay', 'card', 'netbanking', 'bank_transfer', 'intl_wire', 'cash']
+      && isValidString(data.utrReference, 0, 120)
+      && isValidString(data.uploadedDate, 10, 20)
+      && data.verificationStatus in ['pending', 'verified', 'rejected']
+      && isValidString(data.verifiedBy, 0, 160)
+      && isValidString(data.imageUrl, 0, 500)
+      && isValidString(data.notes, 0, 600)
+      && isValidId(data.ownerId)
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    // ------------------------------------------------------------------
+    // CRM & Public Website Collections
+    // ------------------------------------------------------------------
     match /leads/{leadId} {
       allow get: if isValidId(leadId) && isAdmin();
       allow list: if isAdmin();
@@ -120,7 +591,11 @@ service cloud.firestore {
         isValidLead(incoming()) &&
         (
           (
-            incoming().leadStatus == 'New' &&
+            incoming().leadStatus in ['New', 'New Lead'] &&
+            incoming().source == 'online' &&
+            incoming().contact.size() >= 7 &&
+            incoming().contact.size() <= 24 &&
+            incoming().contact.matches('^[+0-9()\\-\\s]{7,24}$') &&
             incoming().counselor == 'Unassigned' &&
             incoming().followUpDate == ''
           ) ||
@@ -137,10 +612,11 @@ service cloud.firestore {
         (
           incoming().diff(existing()).affectedKeys().hasOnly(['leadStatus', 'updatedAt']) ||
           incoming().diff(existing()).affectedKeys().hasOnly(['counselor', 'updatedAt']) ||
-          incoming().diff(existing()).affectedKeys().hasOnly(['leadStatus', 'counselor', 'followUpDate', 'description', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['leadStatus', 'counselor', 'followUpDate', 'description', 'latestNote', 'updatedAt']) ||
           incoming().diff(existing()).affectedKeys().hasOnly([
             'name', 'contact', 'source', 'city', 'std', 'board', 'location',
-            'school', 'description', 'leadStatus', 'counselor', 'followUpDate', 'updatedAt'
+            'school', 'description', 'specialRequirement', 'latestNote',
+            'leadStatus', 'counselor', 'followUpDate', 'updatedAt'
           ])
         );
 
@@ -160,33 +636,331 @@ service cloud.firestore {
       }
     }
 
-    match /admins/{userId} {
-      allow get: if isValidId(userId) && isAdmin();
+    // Startup connectivity check probe
+    match /test/connection {
+      allow get: if isSignedIn();
+    }
+
+    // ------------------------------------------------------------------
+    // Shared RBAC & Settings Collections (CRM + Payment Admin)
+    // ------------------------------------------------------------------
+    match /admins/{adminUid} {
+      allow get: if isVerifiedUser() && isValidId(adminUid) && (request.auth.uid == adminUid || isAdmin());
       allow list: if isAdmin();
-      allow create: if isValidId(userId) &&
-        isAdmin() &&
-        isValidAdminUser(incoming()) &&
-        incoming().addedBy == request.auth.uid &&
-        incoming().createdAt == request.time;
-      allow update: if isValidId(userId) &&
-        isAdmin() &&
-        isValidAdminUser(incoming()) &&
-        incoming().createdAt == existing().createdAt &&
-        incoming().addedBy == existing().addedBy &&
-        incoming().diff(existing()).affectedKeys().hasOnly(['role', 'displayName']);
-      allow delete: if isValidId(userId) && isAdmin() && userId != request.auth.uid;
+      allow create: if isAdmin() && isValidId(adminUid) && (
+        (
+          isValidCrmAdminUser(incoming()) &&
+          incoming().addedBy == request.auth.uid &&
+          incoming().createdAt == request.time
+        ) ||
+        (
+          isValidPortalAdminUser(incoming()) &&
+          incoming().uid == adminUid &&
+          incoming().createdBy == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time
+        )
+      );
+      allow update: if isAdmin() && isValidId(adminUid) && (
+        (
+          'addedBy' in existing() &&
+          isValidCrmAdminUser(incoming()) &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().addedBy == existing().addedBy &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['role', 'displayName'])
+        ) ||
+        (
+          'createdBy' in existing() &&
+          isValidPortalAdminUser(incoming()) &&
+          incoming().uid == existing().uid &&
+          incoming().createdBy == existing().createdBy &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'role', 'isActive', 'updatedAt'])
+        )
+      );
+      allow delete: if isValidId(adminUid) && isAdmin() && adminUid != request.auth.uid && (
+        !('createdBy' in existing()) || isBootstrapAdmin()
+      );
     }
 
     match /settings/{settingId} {
-      allow get: if isValidId(settingId) && settingId == 'crm_config' && isAdmin();
+      allow get: if isAdmin() && isValidId(settingId);
       allow list: if false;
-      allow create, update: if isValidId(settingId) &&
-        settingId == 'crm_config' &&
-        isAdmin() &&
-        isValidCrmSettings(incoming()) &&
-        incoming().updatedBy == request.auth.uid &&
-        incoming().updatedAt == request.time;
+      allow create: if isAdmin() && isValidId(settingId) && (
+        (
+          settingId == 'crm_config' &&
+          isValidCrmSettings(incoming()) &&
+          incoming().updatedBy == request.auth.uid &&
+          incoming().updatedAt == request.time
+        ) ||
+        (
+          settingId != 'crm_config' &&
+          isValidOrgSettings(incoming()) &&
+          incoming().ownerId == request.auth.uid &&
+          incoming().updatedAt == request.time
+        )
+      );
+      allow update: if isAdmin() && isValidId(settingId) && (
+        (
+          settingId == 'crm_config' &&
+          isValidCrmSettings(incoming()) &&
+          incoming().updatedBy == request.auth.uid &&
+          incoming().updatedAt == request.time
+        ) ||
+        (
+          settingId != 'crm_config' &&
+          isValidOrgSettings(incoming()) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'companyName', 'gstin', 'sacCode', 'defaultGstPercent', 'supportEmail',
+            'supportPhone', 'enquiryPhone', 'address', 'jurisdiction', 'refundSlaDays',
+            'invoicePrefix', 'usdToInr', 'aedToInr', 'gbpToInr', 'updatedAt'
+          ])
+        )
+      );
       allow delete: if false;
+    }
+
+    // ------------------------------------------------------------------
+    // Payment Admin Collections (/admin)
+    // ------------------------------------------------------------------
+    match /packages/{packageId} {
+      allow get: if isAdmin() && isValidId(packageId);
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(packageId) && isValidPackage(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(packageId) && isValidPackage(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'code', 'name', 'durationMonths', 'classesPerWeek', 'totalClasses',
+          'ratePerClassInr', 'baseAmountInr', 'gstPercent', 'subjectsSummary',
+          'isActive', 'description', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(packageId);
+    }
+
+    match /tutors/{tutorId} {
+      allow get: if isAdmin() && isValidId(tutorId);
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(tutorId) && isValidTutor(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(tutorId) && isValidTutor(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'tutorCode', 'fullName', 'email', 'phone', 'subjects', 'boards',
+          'payoutPerClassInr', 'city', 'isActive', 'isVerified', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(tutorId);
+    }
+
+    match /students/{studentId} {
+      allow get: if isAdmin() && isValidId(studentId);
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(studentId) && isValidStudent(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(studentId) && isValidStudent(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'studentCode', 'fullName', 'parentName', 'parentEmail', 'parentPhone',
+          'gradeClass', 'board', 'schoolName', 'subjects', 'city', 'country',
+          'tutorId', 'tutorName', 'activePackageId', 'activePackageName',
+          'status', 'notes', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(studentId);
+    }
+
+    match /payments/{paymentId} {
+      allow get: if isAdmin() && isValidId(paymentId);
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(paymentId) && isValidPayment(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/students/$(incoming().studentId));
+      allow update: if isAdmin() && isValidId(paymentId) && isValidPayment(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'paymentCode', 'invoiceNumber', 'studentId', 'studentName', 'parentName',
+          'parentEmail', 'parentPhone', 'gradeClass', 'board', 'tutorName',
+          'packageId', 'packageName', 'totalClasses', 'ratePerClassInr', 'currency',
+          'exchangeRateToInr', 'subtotalAmount', 'discountAmount', 'gstEnabled',
+          'gstPercent', 'gstAmount', 'totalAmount', 'amountPaid', 'refundedAmount',
+          'balanceDue', 'amountInr', 'status', 'paymentMethod', 'gatewayPaymentId',
+          'gatewayOrderId', 'utrReference', 'paymentDate', 'dueDate', 'billingStart',
+          'billingEnd', 'isVerified', 'verifiedBy', 'notes', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(paymentId);
+    }
+
+    match /refunds/{refundId} {
+      allow get: if isAdmin() && isValidId(refundId);
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(refundId) && isValidRefund(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/payments/$(incoming().paymentId));
+      allow update: if isAdmin() && isValidId(refundId) && isValidRefund(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().paymentId == existing().paymentId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'refundCode', 'studentName', 'parentEmail', 'requestedAmount',
+          'currency', 'reasonCategory', 'description', 'status',
+          'requestedDate', 'slaDueDate', 'resolutionNote', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(refundId);
+    }
+
+    match /auditLogs/{logId} {
+      allow get: if isAdmin() && isValidId(logId);
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(logId) && isValidAuditLog(incoming())
+        && incoming().actorUid == request.auth.uid
+        && incoming().actorEmail == request.auth.token.email
+        && incoming().createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    match /meta/{metaId} {
+      allow get: if isAdmin() && isValidId(metaId);
+      allow list: if false;
+      allow create: if isAdmin() && isValidId(metaId) && isValidSeedMeta(incoming())
+        && incoming().seededBy == request.auth.uid
+        && incoming().seededAt == request.time;
+      allow update: if isAdmin() && isValidId(metaId) && isValidSeedMeta(incoming())
+        && incoming().seededBy == existing().seededBy
+        && incoming().seededAt == request.time;
+      allow delete: if false;
+    }
+
+    match /appUsers/{appUserId} {
+      allow get: if isAdmin() && isValidId(appUserId);
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(appUserId) && isValidAppUser(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(appUserId) && isValidAppUser(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'userRole', 'phone', 'email', 'gradeClass', 'board',
+          'subjects', 'city', 'isActive', 'notes', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(appUserId);
+    }
+
+    match /onlineClasses/{classId} {
+      allow get: if isAdmin() && isValidId(classId);
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(classId) && isValidOnlineClass(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(classId) && isValidOnlineClass(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'classCode', 'studentName', 'teacherName', 'subject', 'gradeClass', 'board',
+          'scheduledDate', 'scheduledTime', 'durationMinutes', 'status', 'meetingUrl',
+          'notes', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(classId);
+    }
+
+    match /queries/{queryId} {
+      allow get: if isAdmin() && isValidId(queryId);
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(queryId) && isValidQueryRecord(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(queryId) && isValidQueryRecord(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'queryNumber', 'leadName', 'parentName', 'phone', 'email', 'gradeClass',
+          'board', 'subjects', 'city', 'source', 'status', 'assignedTo',
+          'followUpDate', 'notes', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(queryId);
+    }
+
+    match /teacherAttendences/{attendenceId} {
+      allow get: if isAdmin() && isValidId(attendenceId);
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(attendenceId) && isValidTeacherAttendence(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(attendenceId) && isValidTeacherAttendence(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'teacherName', 'studentName', 'subject', 'attendanceDate', 'checkInTime',
+          'checkOutTime', 'durationMinutes', 'status', 'remarks', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(attendenceId);
+    }
+
+    match /paymentAgreements/{agreementId} {
+      allow get: if isAdmin() && isValidId(agreementId);
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(agreementId) && isValidPaymentAgreement(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(agreementId) && isValidPaymentAgreement(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'agreementCode', 'studentName', 'parentName', 'parentEmail', 'packageName',
+          'ratePerClass', 'totalClasses', 'totalAmount', 'currency', 'installmentPlan',
+          'status', 'signedDate', 'validUntil', 'termsSummary', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(agreementId);
+    }
+
+    match /paymentScreenshots/{screenshotId} {
+      allow get: if isAdmin() && isValidId(screenshotId);
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(screenshotId) && isValidPaymentScreenshot(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(screenshotId) && isValidPaymentScreenshot(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'screenshotCode', 'paymentCode', 'studentName', 'amount', 'currency',
+          'paymentMethod', 'utrReference', 'uploadedDate', 'verificationStatus',
+          'verifiedBy', 'imageUrl', 'notes', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(screenshotId);
     }
   }
 }

@@ -1,0 +1,5215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CRM - Leads</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; }
+:root {
+    --bg: #f0f2f5;
+    --surface: #ffffff;
+    --border: #e1e5eb;
+    --border-light: #edf0f4;
+    --text: #1a2332;
+    --text-secondary: #64748b;
+    --text-muted: #94a3b8;
+    --blue: #3b82f6;
+    --blue-hover: #2563eb;
+    --blue-light: #eff6ff;
+    --blue-50: #f0f7ff;
+    --green: #10b981;
+    --green-light: #ecfdf5;
+    --red-light: #fef2f2;
+    --red: #ef4444;
+    --slate-50: #f8fafc;
+    --slate-100: #f1f5f9;
+    --slate-200: #e2e8f0;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+    --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.08), 0 2px 4px -2px rgba(0,0,0,0.04);
+    --shadow-lg: 0 10px 25px -3px rgba(0,0,0,0.1), 0 4px 6px -4px rgba(0,0,0,0.05);
+    --radius: 8px;
+    --radius-lg: 12px;
+}
+body { margin: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; font-size: 13px; color: var(--text); background: var(--bg); -webkit-font-smoothing: antialiased; }
+
+/* === TOP NAV === */
+.topnav {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: var(--shadow-sm);
+}
+.topnav-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 16px;
+    color: var(--text);
+    letter-spacing: -0.3px;
+}
+.topnav-brand .icon-box {
+    width: 32px; height: 32px;
+    background: linear-gradient(135deg, var(--blue), #6366f1);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 16px;
+}
+.search-box {
+    position: relative;
+    flex: 1;
+    max-width: 420px;
+}
+.search-box i {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    font-size: 14px;
+}
+.search-box input {
+    width: 100%;
+    height: 36px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 0 12px 0 36px;
+    font-size: 13px;
+    font-family: inherit;
+    color: var(--text);
+    background: var(--slate-50);
+    transition: all 0.15s;
+    outline: none;
+}
+.search-box input:focus {
+    border-color: var(--blue);
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(59,130,246,0.1);
+}
+.search-box input::placeholder { color: var(--text-muted); }
+.lead-count {
+    font-size: 12px;
+    color: var(--text-secondary);
+    background: var(--slate-100);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+/* === TOOLBAR === */
+.toolbar {
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.toolbar-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-right: 4px;
+}
+.view-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+    margin-right: 8px;
+}
+.view-switch a {
+    height: 30px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 12px;
+    border-radius: 7px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 12.5px;
+    font-weight: 600;
+    transition: all 0.15s;
+}
+.view-switch {
+    flex-wrap: wrap;
+}
+.view-switch a.active {
+    background: var(--blue);
+    color: #fff;
+}
+.view-switch a:not(.active):hover {
+    background: var(--slate-50);
+    color: var(--text);
+}
+.filter-form {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    flex: 1;
+}
+.filter-rows {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.filter-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 6px 8px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--surface);
+}
+.filter-select, .filter-input {
+    height: 34px;
+    border: 1.5px solid var(--border);
+    border-radius: 7px;
+    padding: 0 10px;
+    font-size: 12.5px;
+    font-family: inherit;
+    color: var(--text);
+    background: var(--surface);
+    outline: none;
+    transition: border-color 0.15s;
+    -webkit-appearance: none;
+}
+select.filter-select {
+    padding-right: 28px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%2364748b' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+}
+.filter-select:focus, .filter-input:focus {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(59,130,246,0.08);
+}
+.btn-apply {
+    height: 34px;
+    padding: 0 16px;
+    border: none;
+    border-radius: 7px;
+    font-size: 12.5px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+.btn-apply-primary {
+    background: var(--blue);
+    color: #fff;
+}
+.btn-apply-secondary {
+    background: var(--surface);
+    color: var(--text-secondary);
+    border: 1.5px solid var(--border);
+}
+.btn-apply-secondary:hover {
+    background: var(--slate-50);
+    border-color: var(--text-muted);
+}
+.btn-apply-primary:hover { background: var(--blue-hover); }
+.filter-remove-btn {
+    width: 32px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1.5px solid var(--border);
+    border-radius: 7px;
+    background: var(--surface);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.12s;
+}
+.filter-remove-btn:hover {
+    border-color: var(--red);
+    color: var(--red);
+    background: var(--red-light);
+}
+.active-filter-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--blue-light);
+    color: var(--blue);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 5px 10px 5px 12px;
+    border-radius: 20px;
+    margin-left: 8px;
+}
+.active-filter-tag a {
+    color: var(--blue);
+    text-decoration: none;
+    font-size: 14px;
+    line-height: 1;
+    opacity: 0.7;
+}
+.active-filter-tag a:hover { opacity: 1; }
+
+/* === TABLE === */
+.table-wrap {
+    margin: 0 24px 16px;
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    border: 1px solid var(--border-light);
+}
+.table-scroll-tools {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 14px 6px;
+    background: var(--slate-50);
+    border-bottom: 1px solid var(--border-light);
+}
+.table-scroll-hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+.table-top-scroll {
+    flex: 1;
+    min-width: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+}
+.table-top-scroll::-webkit-scrollbar,
+.table-scroll::-webkit-scrollbar {
+    height: 10px;
+}
+.table-top-scroll::-webkit-scrollbar-track,
+.table-scroll::-webkit-scrollbar-track {
+    background: var(--slate-100);
+    border-radius: 999px;
+}
+.table-top-scroll::-webkit-scrollbar-thumb,
+.table-scroll::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 999px;
+}
+.table-top-scroll::-webkit-scrollbar-thumb:hover,
+.table-scroll::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+}
+.table-top-scroll-inner { height: 1px; }
+.table-scroll {
+    overflow-x: auto;
+    scrollbar-gutter: stable both-edges;
+}
+table {
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+thead th {
+    position: sticky;
+    top: 0;
+    background: var(--slate-50);
+    padding: 10px 14px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-secondary);
+    border-bottom: 1.5px solid var(--border);
+    white-space: nowrap;
+    user-select: none;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    border-right: 1px solid var(--border-light);
+}
+thead th:last-child { border-right: none; }
+/* Resizable column handle - wide grab area */
+th .resize-handle {
+    position: absolute;
+    right: -4px;
+    top: 0;
+    bottom: 0;
+    width: 9px;
+    cursor: col-resize;
+    z-index: 5;
+}
+th .resize-handle::after {
+    content: '';
+    position: absolute;
+    right: 4px;
+    top: 25%;
+    bottom: 25%;
+    width: 2px;
+    border-radius: 1px;
+    background: transparent;
+    transition: background 0.12s;
+}
+th:hover .resize-handle::after {
+    background: var(--slate-200);
+}
+th .resize-handle:hover::after,
+th .resize-handle.active::after {
+    background: var(--blue);
+}
+body.col-resizing { cursor: col-resize !important; }
+body.col-resizing * { cursor: col-resize !important; user-select: none !important; }
+tbody td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border-light);
+    white-space: nowrap;
+    font-size: 13px;
+    color: var(--text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    vertical-align: middle;
+    text-align: center;
+}
+tbody tr { cursor: pointer; transition: background 0.1s; }
+tbody tr:hover { background: var(--blue-50); }
+tbody tr:last-child td { border-bottom: none; }
+.td-id {
+    font-weight: 600;
+    color: var(--blue);
+    font-size: 12px;
+}
+.td-name { font-weight: 500; }
+.td-contact {
+    font-family: 'SF Mono', 'Cascadia Code', 'Consolas', monospace;
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+/* Description: prominent styling */
+.td-desc-main {
+    text-align: left;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    max-width: 280px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    background: var(--blue-50);
+    border-left: 3px solid var(--blue);
+    padding-left: 11px !important;
+}
+.td-loc {
+    max-width: 150px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--text-secondary);
+    font-size: 12.5px;
+}
+/* Latest note cell */
+.td-note {
+    max-width: 180px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 12px;
+    color: var(--text-secondary);
+    font-style: italic;
+}
+.td-note-empty { color: var(--text-muted); font-style: normal; font-size: 11px; }
+.td-date { font-size: 12px; color: var(--text-muted); }
+.td-followup-date {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--blue);
+    background: var(--blue-light);
+}
+.td-source { font-size: 12px; color: var(--text-secondary); }
+.stage-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+.stage-newlead { background: #dbeafe; color: #1d4ed8; }
+.stage-contacting { background: #fef3c7; color: #92400e; }
+.stage-interested { background: #d1fae5; color: #065f46; }
+.stage-notinterested { background: #fee2e2; color: #991b1b; }
+.stage-democonducted { background: #ede9fe; color: #5b21b6; }
+.stage-failed { background: #fecaca; color: #7f1d1d; }
+.stage-solved { background: #a7f3d0; color: #064e3b; }
+.stage-invalidleadlocation { background: #f1f5f9; color: #475569; }
+.open-btn {
+    width: 30px; height: 30px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1.5px solid var(--border);
+    border-radius: 7px;
+    background: var(--surface);
+    color: var(--text-secondary);
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+.open-btn:hover {
+    border-color: var(--blue);
+    color: var(--blue);
+    background: var(--blue-light);
+}
+.actions-cell { white-space: nowrap; }
+.row-actions {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+.wa-btn {
+    height: 30px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 0 10px;
+    border-radius: 7px;
+    background: var(--green);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.15s;
+}
+.wa-btn:hover {
+    background: #059669;
+}
+.wa-btn.disabled {
+    background: var(--slate-200);
+    color: var(--text-muted);
+    pointer-events: none;
+}
+.empty-state {
+    padding: 60px 20px;
+    text-align: center;
+    color: var(--text-muted);
+}
+.empty-state i { font-size: 36px; margin-bottom: 12px; display: block; opacity: 0.4; }
+
+/* === PAGINATION === */
+.pagination-wrap {
+    padding: 12px 24px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.page-info { font-size: 12px; color: var(--text-muted); }
+.page-buttons { display: flex; gap: 4px; }
+.page-btn {
+    min-width: 34px; height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1.5px solid var(--border);
+    border-radius: 7px;
+    background: var(--surface);
+    color: var(--text-secondary);
+    font-size: 12.5px;
+    font-weight: 500;
+    font-family: inherit;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.12s;
+    padding: 0 6px;
+}
+.page-btn:hover { border-color: var(--blue); color: var(--blue); background: var(--blue-50); }
+.page-btn.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+.page-btn.disabled { opacity: 0.4; pointer-events: none; }
+
+/* === SIDE PANEL === */
+.panel-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(15,23,42,0.3);
+    z-index: 1040;
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+.panel-overlay.open { display: block; opacity: 1; }
+.side-panel {
+    position: fixed;
+    top: 0; right: 0;
+    width: 440px;
+    height: 100vh;
+    background: var(--surface);
+    z-index: 1050;
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    flex-direction: column;
+    transform: translateX(100%);
+    transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.side-panel.open { transform: translateX(0); }
+.panel-header {
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--slate-50);
+}
+.panel-header h6 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.panel-header h6 .query-id-badge {
+    background: var(--blue-light);
+    color: var(--blue);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 5px;
+}
+.panel-close {
+    width: 32px; height: 32px;
+    display: flex; align-items: center; justify-content: center;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 18px;
+    cursor: pointer;
+    transition: all 0.12s;
+}
+.panel-close:hover { background: var(--slate-200); color: var(--text); }
+.panel-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px 24px;
+}
+.field-group {
+    margin-bottom: 14px;
+}
+.field-group label {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    margin-bottom: 5px;
+}
+.field-group input,
+.field-group select,
+.field-group textarea {
+    width: 100%;
+    border: 1.5px solid var(--border);
+    border-radius: 7px;
+    padding: 8px 11px;
+    font-size: 13px;
+    font-family: inherit;
+    color: var(--text);
+    background: var(--surface);
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+.field-group input:focus,
+.field-group select:focus,
+.field-group textarea:focus {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(59,130,246,0.08);
+}
+.field-group textarea { resize: vertical; min-height: 50px; }
+.field-row { display: flex; gap: 12px; }
+.field-row .field-group { flex: 1; }
+.followup-toggle {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    background: var(--slate-50);
+    border-radius: 8px;
+    margin-bottom: 14px;
+    cursor: pointer;
+}
+.followup-toggle input[type="checkbox"] {
+    width: 18px; height: 18px;
+    accent-color: var(--blue);
+    cursor: pointer;
+}
+.followup-toggle span { font-size: 13px; font-weight: 500; color: var(--text); }
+.meta-row {
+    display: flex;
+    gap: 16px;
+    padding: 8px 12px;
+    background: var(--slate-50);
+    border-radius: 7px;
+    margin-bottom: 16px;
+    font-size: 11.5px;
+    color: var(--text-muted);
+}
+.meta-row strong { color: var(--text-secondary); font-weight: 600; }
+.divider {
+    border: none;
+    border-top: 1px solid var(--border-light);
+    margin: 16px 0;
+}
+.notes-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+.notes-header h6 {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+}
+.notes-count {
+    font-size: 11px;
+    color: var(--text-muted);
+    background: var(--slate-100);
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-weight: 500;
+}
+.notes-list {
+    max-height: 220px;
+    overflow-y: auto;
+    margin-bottom: 12px;
+}
+.notes-list::-webkit-scrollbar { width: 4px; }
+.notes-list::-webkit-scrollbar-thumb { background: var(--slate-200); border-radius: 4px; }
+.note-item {
+    padding: 10px 12px;
+    background: var(--slate-50);
+    border-radius: 8px;
+    margin-bottom: 6px;
+    border-left: 3px solid var(--blue);
+}
+.note-date {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 500;
+    margin-bottom: 3px;
+}
+.note-content { font-size: 13px; color: var(--text); line-height: 1.5; }
+.notes-empty {
+    text-align: center;
+    padding: 20px;
+    color: var(--text-muted);
+    font-size: 12px;
+    background: var(--slate-50);
+    border-radius: 8px;
+}
+.notes-empty i { font-size: 20px; display: block; margin-bottom: 6px; opacity: 0.4; }
+.note-input-wrap textarea {
+    width: 100%;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 13px;
+    font-family: inherit;
+    color: var(--text);
+    outline: none;
+    resize: none;
+    min-height: 60px;
+    transition: border-color 0.15s;
+}
+.note-input-wrap textarea:focus {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(59,130,246,0.08);
+}
+.note-input-wrap textarea::placeholder { color: var(--text-muted); }
+
+/* Panel footer */
+.panel-footer {
+    padding: 16px 24px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 10px;
+    background: var(--slate-50);
+    flex-wrap: wrap;
+}
+.btn-save {
+    flex: 1;
+    height: 40px;
+    border: none;
+    border-radius: 8px;
+    background: var(--blue);
+    color: #fff;
+    font-size: 13.5px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+.btn-save:hover { background: var(--blue-hover); }
+.btn-save:active { transform: scale(0.98); }
+.btn-save.saving { opacity: 0.7; pointer-events: none; }
+.btn-save:disabled,
+.btn-cancel:disabled,
+.btn-whatsapp:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+.btn-whatsapp {
+    height: 40px;
+    padding: 0 16px;
+    border: none;
+    border-radius: 8px;
+    background: var(--green);
+    color: #fff;
+    font-size: 13.5px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background 0.15s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    text-decoration: none;
+}
+.btn-whatsapp:hover { background: #059669; }
+.btn-whatsapp.disabled {
+    background: var(--slate-200);
+    color: var(--text-muted);
+    pointer-events: none;
+}
+.btn-cancel {
+    height: 40px;
+    padding: 0 20px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--text-secondary);
+    font-size: 13.5px;
+    font-weight: 500;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.12s;
+}
+.btn-cancel:hover { background: var(--slate-100); border-color: var(--text-muted); }
+
+/* Toast */
+.toast-msg {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--text);
+    color: #fff;
+    padding: 12px 20px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 500;
+    box-shadow: var(--shadow-lg);
+    z-index: 9999;
+    transform: translateY(20px);
+    opacity: 0;
+    transition: all 0.25s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.toast-msg.show { transform: translateY(0); opacity: 1; }
+
+.crm-account { display: flex; align-items: center; gap: 10px; }
+@media (max-width: 980px) {
+    .topnav { height: auto; min-height: 56px; flex-wrap: wrap; padding-block: 8px; }
+    .topnav .search-box { order: 5; flex: 1 0 100%; max-width: none; }
+    .topnav .lead-count { display: none; }
+}
+/* Responsive */
+@media (max-width: 768px) {
+    .topnav { padding: 8px 12px; gap: 10px; }
+    .toolbar { padding: 10px 12px; }
+    .table-wrap { margin: 0 12px 12px; }
+    .table-scroll-tools { padding: 8px 10px 6px; }
+    .table-scroll-hint { display: none; }
+    .side-panel { width: 100%; }
+}
+</style>
+</head>
+<body>
+
+<!-- Top Navigation -->
+<div class="topnav">
+    <div class="topnav-brand">
+    <div class="icon-box"><i class="bi bi-grid-3x3-gap-fill"></i></div>
+        Leads CRM
+    </div>
+    <form method="get" action="" class="search-box">
+        <i class="bi bi-search"></i>
+        <input type="text" name="search" placeholder="Search name, contact, city, school, location, ID, or description..." value="" autocomplete="off">
+        
+            
+        
+    </form>
+    <div style="flex:1;"></div>
+    <form class="crm-account" method="post" action="/crm/logout/">
+        <input type="hidden" name="csrfmiddlewaretoken" value="7qZyjD3IgOHu1lk9ZKJ9Ybj6SPxY29MMc855GPdFYGs1YNVXXAsp4xtMS5GVJjdg"><strong>office</strong> <button type="submit" class="btn-apply btn-apply-secondary">Sign out</button>
+    </form>
+    <a href="/crm/add-leads/" class="btn-apply btn-apply-primary" style="text-decoration:none;"><i class="bi bi-upload"></i> Add Leads</a>
+    <span class="lead-count"><i class="bi bi-people-fill" style="margin-right:4px;"></i> 40007 leads</span>
+</div>
+
+<!-- Toolbar -->
+<div class="toolbar">
+        <div class="view-switch">
+        <a href="/crm/" class="active">All Leads</a>
+        <a href="/crm/followup/" class="">Follow-up</a>
+        <a href="/crm/offline/" class="">Offline</a>
+        <a href="/crm/online/" class="">Online</a>
+        <a href="/crm/auto-calling/">Auto Calling</a>
+    </div>
+
+    <span class="toolbar-label"><i class="bi bi-funnel"></i> Filter</span>
+    <form method="get" action="" id="filterForm" class="filter-form">
+        
+        <div class="filter-rows" id="filterRows">
+            
+            <div class="filter-row" data-filter-row>
+                <select name="filter_field" class="filter-select js-filter-field" style="width:132px;">
+                    <option value="">Field...</option>
+                    
+                    <option value="name" >Name</option>
+                    
+                    <option value="city" >City</option>
+                    
+                    <option value="standard" >Standard</option>
+                    
+                    <option value="school" >School</option>
+                    
+                    <option value="description" >Description</option>
+                    
+                    <option value="student_contact" >Contact</option>
+                    
+                    <option value="location" >Location</option>
+                    
+                    <option value="source" >Source</option>
+                    
+                    <option value="lead_stage" >Lead Stage</option>
+                    
+                </select>
+                <select name="filter_type" class="filter-select js-filter-type" style="width:176px;">
+                    <option value="">Condition...</option>
+                    
+                    <option value="contains"  >Contains</option>
+                    
+                    <option value="exact"  >Exact Match</option>
+                    
+                    <option value="not_contains"  >Does Not Contain</option>
+                    
+                    <option value="starts_with"  >Starts With</option>
+                    
+                    <option value="lt" data-standard-only="true" >Less Than</option>
+                    
+                    <option value="lte" data-standard-only="true" >Less Than or Equal</option>
+                    
+                    <option value="gt" data-standard-only="true" >Greater Than</option>
+                    
+                    <option value="gte" data-standard-only="true" >Greater Than or Equal</option>
+                    
+                </select>
+                <input type="text" name="filter_value" class="filter-input js-filter-value" style="width:160px;" placeholder="Value..." value="">
+                <button type="button" class="filter-remove-btn" data-remove-filter title="Remove filter">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+            
+        </div>
+        <button type="button" class="btn-apply btn-apply-secondary" id="addFilterBtn"><i class="bi bi-plus-lg"></i> Add Filter</button>
+        <button type="submit" class="btn-apply btn-apply-primary"><i class="bi bi-check2"></i> Apply</button>
+    </form>
+    
+    
+</div>
+
+<template id="filterRowTemplate">
+    <div class="filter-row" data-filter-row>
+        <select name="filter_field" class="filter-select js-filter-field" style="width:132px;">
+            <option value="">Field...</option>
+            
+            <option value="name">Name</option>
+            
+            <option value="city">City</option>
+            
+            <option value="standard">Standard</option>
+            
+            <option value="school">School</option>
+            
+            <option value="description">Description</option>
+            
+            <option value="student_contact">Contact</option>
+            
+            <option value="location">Location</option>
+            
+            <option value="source">Source</option>
+            
+            <option value="lead_stage">Lead Stage</option>
+            
+        </select>
+        <select name="filter_type" class="filter-select js-filter-type" style="width:176px;">
+            <option value="">Condition...</option>
+            
+            <option value="contains" >Contains</option>
+            
+            <option value="exact" >Exact Match</option>
+            
+            <option value="not_contains" >Does Not Contain</option>
+            
+            <option value="starts_with" >Starts With</option>
+            
+            <option value="lt" data-standard-only="true">Less Than</option>
+            
+            <option value="lte" data-standard-only="true">Less Than or Equal</option>
+            
+            <option value="gt" data-standard-only="true">Greater Than</option>
+            
+            <option value="gte" data-standard-only="true">Greater Than or Equal</option>
+            
+        </select>
+        <input type="text" name="filter_value" class="filter-input js-filter-value" style="width:160px;" placeholder="Value..." value="">
+        <button type="button" class="filter-remove-btn" data-remove-filter title="Remove filter">
+            <i class="bi bi-x-lg"></i>
+        </button>
+    </div>
+</template>
+
+<!-- Data Table -->
+<div class="table-wrap">
+<div class="table-scroll-tools">
+    <span class="table-scroll-hint"><i class="bi bi-arrow-left-right"></i> Horizontal scroll</span>
+    <div class="table-top-scroll" id="crmTableTopScroll">
+        <div class="table-top-scroll-inner" id="crmTableTopScrollInner"></div>
+    </div>
+</div>
+<div class="table-scroll" id="crmTableScroll">
+<table id="crmTable">
+<thead>
+<tr>
+    <th>ID<div class="resize-handle"></div></th>
+    <th>Name<div class="resize-handle"></div></th>
+    <th>Contact<div class="resize-handle"></div></th>
+    <th>City<div class="resize-handle"></div></th>
+    <th>Std<div class="resize-handle"></div></th>
+    <th>Location<div class="resize-handle"></div></th>
+    <th>Description<div class="resize-handle"></div></th>
+    
+    <th>Lead Stage<div class="resize-handle"></div></th>
+    <th>Latest Note<div class="resize-handle"></div></th>
+    
+    <th>Created<div class="resize-handle"></div></th>
+    
+    <th style="width:180px;">Actions<div class="resize-handle"></div></th>
+</tr>
+</thead>
+<tbody>
+
+<tr data-id="51202">
+    <td class="td-id">#51202</td>
+    <td class="td-name">
+        Neetu deepak tripathi(online)
+    </td>
+    <td class="td-contact">+919574513869</td>
+    <td>Other</td>
+    <td>9</td>
+    <td class="td-loc">Jamnagar</td>
+    <td class="td-desc-main">not responding now -s</td>
+    
+    <td><span class="stage-badge stage-failed">Failed</span></td>
+    <td class="td-note">not responding now -s</td>
+    
+    <td class="td-date">22 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B919574513869&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+9.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51202" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51201">
+    <td class="td-id">#51201</td>
+    <td class="td-name">
+        Lalit Mohan(online)
+    </td>
+    <td class="td-contact">+919568744119</td>
+    <td>Other</td>
+    <td>9</td>
+    <td class="td-loc">Almora</td>
+    <td class="td-desc-main">Solved-Aditya</td>
+    
+    <td><span class="stage-badge stage-solved">Solved</span></td>
+    <td class="td-note">Solved for 6 month package in 22k for 3…</td>
+    
+    <td class="td-date">22 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B919568744119&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+9.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51201" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51200">
+    <td class="td-id">#51200</td>
+    <td class="td-name">
+        Mangla Nand Kishore Bajaj(online)
+    </td>
+    <td class="td-contact">6377823617</td>
+    <td>Other</td>
+    <td>7</td>
+    <td class="td-loc">Bikaner</td>
+    <td class="td-desc-main">Now cx says no req-Kundan</td>
+    
+    <td><span class="stage-badge stage-notinterested">Not Interested</span></td>
+    <td class="td-note">Now cx says no req-Kundan</td>
+    
+    <td class="td-date">22 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B916377823617&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+7.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51200" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51199">
+    <td class="td-id">#51199</td>
+    <td class="td-name">
+        Sushil Prakash(online)
+    </td>
+    <td class="td-contact">+919308661232</td>
+    <td>Other</td>
+    <td>4</td>
+    <td class="td-loc">nalanda</td>
+    <td class="td-desc-main">Want phonics classes-Kundan</td>
+    
+    <td><span class="stage-badge stage-invalidleadlocation">Invalid Lead/Location</span></td>
+    <td class="td-note">Want phonics classes-Kundan</td>
+    
+    <td class="td-date">22 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B919308661232&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+4.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51199" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51198">
+    <td class="td-id">#51198</td>
+    <td class="td-name">
+        Promila Kumari(online)
+    </td>
+    <td class="td-contact">+918178585718</td>
+    <td>Gurugram</td>
+    <td>7</td>
+    <td class="td-loc">Gurugram</td>
+    <td class="td-desc-main">Demo done waiting for confirmation-Kundan</td>
+    
+    <td><span class="stage-badge stage-failed">Failed</span></td>
+    <td class="td-note">Waiting for confirmation-Kundan</td>
+    
+    <td class="td-date">22 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B918178585718&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+7.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51198" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51197">
+    <td class="td-id">#51197</td>
+    <td class="td-name">
+        Sushma Srivastava(online)
+    </td>
+    <td class="td-contact">+918726759608</td>
+    <td>Lucknow</td>
+    <td>5</td>
+    <td class="td-loc">Lucknow</td>
+    <td class="td-desc-main">price exp 1000-Aditya</td>
+    
+    <td><span class="stage-badge stage-invalidleadlocation">Invalid Lead/Location</span></td>
+    <td class="td-note">explainhed details, but cx price exp ve…</td>
+    
+    <td class="td-date">22 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B918726759608&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+5.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51197" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51196">
+    <td class="td-id">#51196</td>
+    <td class="td-name">
+        Mahesh Kumar Gaddameedi(online)
+    </td>
+    <td class="td-contact">9901176333</td>
+    <td>Other</td>
+    <td>5</td>
+    <td class="td-loc">Bangalore</td>
+    <td class="td-desc-main">Call tomorrow 24 Nov~Rohit</td>
+    
+    <td><span class="stage-badge stage-contacting">Contacting</span></td>
+    <td class="td-note">said in training, and cut the call-Adit…</td>
+    
+    <td class="td-date">22 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B919901176333&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+5.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51196" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51195">
+    <td class="td-id">#51195</td>
+    <td class="td-name">
+        Sunty Ranu Soni(online)
+    </td>
+    <td class="td-contact">+919827115528</td>
+    <td>Raipur</td>
+    <td>1</td>
+    <td class="td-loc">Raipur</td>
+    <td class="td-desc-main"></td>
+    
+    <td><span class="stage-badge stage-newlead">New Lead</span></td>
+    <td class="td-note"><span class="td-note-empty">--</span></td>
+    
+    <td class="td-date">22 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B919827115528&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+1.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51195" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51194">
+    <td class="td-id">#51194</td>
+    <td class="td-name">
+        Ujjal Sarmah(online)
+    </td>
+    <td class="td-contact">+919871647776</td>
+    <td>Ghaziabad</td>
+    <td>7</td>
+    <td class="td-loc">Ghaziabad</td>
+    <td class="td-desc-main">voice mail-s</td>
+    
+    <td><span class="stage-badge stage-contacting">Contacting</span></td>
+    <td class="td-note">voicemail-Aditya</td>
+    
+    <td class="td-date">22 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B919871647776&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+7.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51194" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51193">
+    <td class="td-id">#51193</td>
+    <td class="td-name">
+        Anowar Hussain Laskar(online)
+    </td>
+    <td class="td-contact">+919444014287</td>
+    <td>Other</td>
+    <td>9</td>
+    <td class="td-loc">CHENNAI</td>
+    <td class="td-desc-main">Want details on whatsapp-Kundan</td>
+    
+    <td><span class="stage-badge stage-contacting">Contacting</span></td>
+    <td class="td-note">busy-Aditya</td>
+    
+    <td class="td-date">22 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B919444014287&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+9.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51193" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51192">
+    <td class="td-id">#51192</td>
+    <td class="td-name">
+        Bhawna Rathore(online)
+    </td>
+    <td class="td-contact">9928961140</td>
+    <td>Other</td>
+    <td>7</td>
+    <td class="td-loc">Mumbai</td>
+    <td class="td-desc-main">Solved~Rohit</td>
+    
+    <td><span class="stage-badge stage-solved">Solved</span></td>
+    <td class="td-note">Solved~Rohit</td>
+    
+    <td class="td-date">22 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B919928961140&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+7.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51192" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51191">
+    <td class="td-id">#51191</td>
+    <td class="td-name">
+        Fatimah(online)
+    </td>
+    <td class="td-contact">+917451015078</td>
+    <td>Delhi</td>
+    <td></td>
+    <td class="td-loc">New delhi</td>
+    <td class="td-desc-main">wanted all subject-s</td>
+    
+    <td><span class="stage-badge stage-notinterested">Not Interested</span></td>
+    <td class="td-note">wanted all subject-s</td>
+    
+    <td class="td-date">22 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B917451015078&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+your+class.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51191" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51190">
+    <td class="td-id">#51190</td>
+    <td class="td-name">
+        Priya Vinayak Sharma(online)
+    </td>
+    <td class="td-contact">+918758410003</td>
+    <td>Other</td>
+    <td>1st</td>
+    <td class="td-loc">Vapi</td>
+    <td class="td-desc-main"></td>
+    
+    <td><span class="stage-badge stage-newlead">New Lead</span></td>
+    <td class="td-note"><span class="td-note-empty">--</span></td>
+    
+    <td class="td-date">22 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B918758410003&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+1st.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51190" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51189">
+    <td class="td-id">#51189</td>
+    <td class="td-name">
+        Narmeen Lakhani(online)
+    </td>
+    <td class="td-contact">+919642844552</td>
+    <td>Other</td>
+    <td>9</td>
+    <td class="td-loc">Hyderabad</td>
+    <td class="td-desc-main">solved-s</td>
+    
+    <td><span class="stage-badge stage-solved">Solved</span></td>
+    <td class="td-note">solved-s</td>
+    
+    <td class="td-date">22 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B919642844552&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+9.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51189" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51188">
+    <td class="td-id">#51188</td>
+    <td class="td-name">
+        Amrapali Krishna(online)
+    </td>
+    <td class="td-contact">+919833936416</td>
+    <td>Other</td>
+    <td>9</td>
+    <td class="td-loc">mumbai</td>
+    <td class="td-desc-main">Now looking for offline tuition-Kundan</td>
+    
+    <td><span class="stage-badge stage-notinterested">Not Interested</span></td>
+    <td class="td-note">Now looking for offline tuition-Kundan</td>
+    
+    <td class="td-date">22 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B919833936416&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+9.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51188" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51187">
+    <td class="td-id">#51187</td>
+    <td class="td-name">
+        mamta gahlot(online)
+    </td>
+    <td class="td-contact">+917340411117</td>
+    <td>Pune</td>
+    <td>10</td>
+    <td class="td-loc">Pune</td>
+    <td class="td-desc-main">no answer-s</td>
+    
+    <td><span class="stage-badge stage-contacting">Contacting</span></td>
+    <td class="td-note">buisy-Aditya</td>
+    
+    <td class="td-date">22 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B917340411117&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+10.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51187" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51186">
+    <td class="td-id">#51186</td>
+    <td class="td-name">
+        Sunil Verma(online)
+    </td>
+    <td class="td-contact">+918452806738</td>
+    <td>Other</td>
+    <td>4</td>
+    <td class="td-loc">Raigad</td>
+    <td class="td-desc-main">Strictly want sst and hindi-Aditya</td>
+    
+    <td><span class="stage-badge stage-invalidleadlocation">Invalid Lead/Location</span></td>
+    <td class="td-note">strictly want sst and hindi-Aditya</td>
+    
+    <td class="td-date">22 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B918452806738&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+4.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51186" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51185">
+    <td class="td-id">#51185</td>
+    <td class="td-name">
+        Sandeep Kumar Jaiswal(online)
+    </td>
+    <td class="td-contact">+918924961476</td>
+    <td>Other</td>
+    <td>8</td>
+    <td class="td-loc">Gorakhpur</td>
+    <td class="td-desc-main">Explained all details he&#x27;ll call back if req-Kundan</td>
+    
+    <td><span class="stage-badge stage-contacting">Contacting</span></td>
+    <td class="td-note">Explained all details he&#x27;ll call back i…</td>
+    
+    <td class="td-date">22 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B918924961476&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+8.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51185" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51184">
+    <td class="td-id">#51184</td>
+    <td class="td-name">
+        Meeta jain(online)
+    </td>
+    <td class="td-contact">+918779873446</td>
+    <td>Other</td>
+    <td>4</td>
+    <td class="td-loc">Mumbai</td>
+    <td class="td-desc-main">price expecation very low-Aditya</td>
+    
+    <td><span class="stage-badge stage-invalidleadlocation">Invalid Lead/Location</span></td>
+    <td class="td-note">explained details regarding math, cx pr…</td>
+    
+    <td class="td-date">22 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B918779873446&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+4.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51184" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51183">
+    <td class="td-id">#51183</td>
+    <td class="td-name">
+        kamnarobinkumar(online)
+    </td>
+    <td class="td-contact">+919915666877</td>
+    <td>Other</td>
+    <td>7</td>
+    <td class="td-loc">kharar</td>
+    <td class="td-desc-main">Busy-Kundan</td>
+    
+    <td><span class="stage-badge stage-contacting">Contacting</span></td>
+    <td class="td-note">busy-Aditya</td>
+    
+    <td class="td-date">22 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B919915666877&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+7.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51183" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51182">
+    <td class="td-id">#51182</td>
+    <td class="td-name">
+        Mohana Rupa(online)
+    </td>
+    <td class="td-contact">+919884760082</td>
+    <td>Other</td>
+    <td>7</td>
+    <td class="td-loc">Bengaluru</td>
+    <td class="td-desc-main">fraud parent first took demo then said taking other demo  b…</td>
+    
+    <td><span class="stage-badge stage-failed">Failed</span></td>
+    <td class="td-note">fraud parent first took demo then said …</td>
+    
+    <td class="td-date">22 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B919884760082&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+7.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51182" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51181">
+    <td class="td-id">#51181</td>
+    <td class="td-name">
+        Shazea Prvn(online)
+    </td>
+    <td class="td-contact">+919839908010</td>
+    <td>Other</td>
+    <td>7</td>
+    <td class="td-loc">Kanpur</td>
+    <td class="td-desc-main">Explained all details cx want maths,sci pitched 24k for 6 m…</td>
+    
+    <td><span class="stage-badge stage-contacting">Contacting</span></td>
+    <td class="td-note">Explained all details cx want maths,sci…</td>
+    
+    <td class="td-date">22 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B919839908010&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+7.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51181" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51180">
+    <td class="td-id">#51180</td>
+    <td class="td-name">
+        deepak kumar(online)
+    </td>
+    <td class="td-contact">+919814655979</td>
+    <td>Other</td>
+    <td>6</td>
+    <td class="td-loc">Zirakpur</td>
+    <td class="td-desc-main">details explained want to discuss follow up-s</td>
+    
+    <td><span class="stage-badge stage-contacting">Contacting</span></td>
+    <td class="td-note">no answer-s</td>
+    
+    <td class="td-date">22 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B919814655979&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+6.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51180" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51179">
+    <td class="td-id">#51179</td>
+    <td class="td-name">
+        Rosette  da Costa(online)
+    </td>
+    <td class="td-contact">9850451106</td>
+    <td>Other</td>
+    <td></td>
+    <td class="td-loc">Bangalore</td>
+    <td class="td-desc-main">Call tomorrow 24 Nov~Rohit</td>
+    
+    <td><span class="stage-badge stage-contacting">Contacting</span></td>
+    <td class="td-note">No answer-Kundan</td>
+    
+    <td class="td-date">22 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B919850451106&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+your+class.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51179" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51178">
+    <td class="td-id">#51178</td>
+    <td class="td-name">
+        (Nandini) Prity Roy(online)
+    </td>
+    <td class="td-contact">+919874096151</td>
+    <td>Other</td>
+    <td>6</td>
+    <td class="td-loc">New Barrackpore</td>
+    <td class="td-desc-main">want new  session -s</td>
+    
+    <td><span class="stage-badge stage-notinterested">Not Interested</span></td>
+    <td class="td-note">want new  session -s</td>
+    
+    <td class="td-date">22 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B919874096151&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+6.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51178" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51177">
+    <td class="td-id">#51177</td>
+    <td class="td-name">
+        Rajwant Kaur(online)
+    </td>
+    <td class="td-contact">+919915935748</td>
+    <td>Other</td>
+    <td>4</td>
+    <td class="td-loc">Rajpura</td>
+    <td class="td-desc-main">details in whatsapp-Aditya</td>
+    
+    <td><span class="stage-badge stage-contacting">Contacting</span></td>
+    <td class="td-note">busy-Aditya</td>
+    
+    <td class="td-date">22 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B919915935748&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+4.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51177" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51176">
+    <td class="td-id">#51176</td>
+    <td class="td-name">
+        Zakir Hussain(online)
+    </td>
+    <td class="td-contact">+919901999986</td>
+    <td>Other</td>
+    <td>5</td>
+    <td class="td-loc">Hassan</td>
+    <td class="td-desc-main">Busy on another call~Rohit</td>
+    
+    <td><span class="stage-badge stage-contacting">Contacting</span></td>
+    <td class="td-note">busy-aditya</td>
+    
+    <td class="td-date">22 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B919901999986&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+5.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51176" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51175">
+    <td class="td-id">#51175</td>
+    <td class="td-name">
+        Karan Bhaskar(online)
+    </td>
+    <td class="td-contact">+919815403993</td>
+    <td>Other</td>
+    <td>7</td>
+    <td class="td-loc">Chandigarh</td>
+    <td class="td-desc-main">fee exp 2500rs-s</td>
+    
+    <td><span class="stage-badge stage-notinterested">Not Interested</span></td>
+    <td class="td-note">fee exp 2500rs-s</td>
+    
+    <td class="td-date">22 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B919815403993&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+7.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51175" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51174">
+    <td class="td-id">#51174</td>
+    <td class="td-name">
+        Nisha Trakru(online)
+    </td>
+    <td class="td-contact">+918800676660</td>
+    <td>Delhi</td>
+    <td>10</td>
+    <td class="td-loc">Delhi</td>
+    <td class="td-desc-main">now saying want offline -s</td>
+    
+    <td><span class="stage-badge stage-invalidleadlocation">Invalid Lead/Location</span></td>
+    <td class="td-note">now saying want offline -s</td>
+    
+    <td class="td-date">22 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B918800676660&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+10.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51174" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51173">
+    <td class="td-id">#51173</td>
+    <td class="td-name">
+        Ahmad Hussain(online)
+    </td>
+    <td class="td-contact">+971569545622</td>
+    <td>Other</td>
+    <td>3</td>
+    <td class="td-loc">sitamarhi</td>
+    <td class="td-desc-main">Indian cx, want offline class~Rohit</td>
+    
+    <td><span class="stage-badge stage-notinterested">Not Interested</span></td>
+    <td class="td-note">Indian cx, want offline class~Rohit</td>
+    
+    <td class="td-date">22 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B911569545622&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+3.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51173" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51172">
+    <td class="td-id">#51172</td>
+    <td class="td-name">
+        mina singh(online)
+    </td>
+    <td class="td-contact">+917289000777</td>
+    <td>Noida</td>
+    <td>12th</td>
+    <td class="td-loc">Noida</td>
+    <td class="td-desc-main"></td>
+    
+    <td><span class="stage-badge stage-newlead">New Lead</span></td>
+    <td class="td-note"><span class="td-note-empty">--</span></td>
+    
+    <td class="td-date">22 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B917289000777&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+12th.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51172" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51171">
+    <td class="td-id">#51171</td>
+    <td class="td-name">
+        syed(online)
+    </td>
+    <td class="td-contact">+917893080320</td>
+    <td>Other</td>
+    <td>UKG</td>
+    <td class="td-loc">Hyderabad</td>
+    <td class="td-desc-main"></td>
+    
+    <td><span class="stage-badge stage-newlead">New Lead</span></td>
+    <td class="td-note"><span class="td-note-empty">--</span></td>
+    
+    <td class="td-date">22 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B917893080320&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+UKG.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51171" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51170">
+    <td class="td-id">#51170</td>
+    <td class="td-name">
+        Sarvesh Kumar Madhesiya(online)
+    </td>
+    <td class="td-contact">+919336467345</td>
+    <td>Other</td>
+    <td>3</td>
+    <td class="td-loc">Gorakhpur</td>
+    <td class="td-desc-main">Busy-Kundan</td>
+    
+    <td><span class="stage-badge stage-contacting">Contacting</span></td>
+    <td class="td-note">Busy-Kundan</td>
+    
+    <td class="td-date">22 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B919336467345&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+3.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51170" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51169">
+    <td class="td-id">#51169</td>
+    <td class="td-name">
+        Neha jain(online)
+    </td>
+    <td class="td-contact">+919424560609</td>
+    <td>Other</td>
+    <td></td>
+    <td class="td-loc">Khacharoud</td>
+    <td class="td-desc-main">Out of service~Rohit</td>
+    
+    <td><span class="stage-badge stage-contacting">Contacting</span></td>
+    <td class="td-note">temporarily suspended-Aditya</td>
+    
+    <td class="td-date">22 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B919424560609&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+your+class.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51169" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51168">
+    <td class="td-id">#51168</td>
+    <td class="td-name">
+        Daler Singh(online)
+    </td>
+    <td class="td-contact">+919900969757</td>
+    <td>Other</td>
+    <td>9</td>
+    <td class="td-loc">Blr</td>
+    <td class="td-desc-main">now saying want next session -s</td>
+    
+    <td><span class="stage-badge stage-notinterested">Not Interested</span></td>
+    <td class="td-note">now saying want next session -s</td>
+    
+    <td class="td-date">22 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B919900969757&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+9.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51168" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51167">
+    <td class="td-id">#51167</td>
+    <td class="td-name">
+        Meenu Anjna(online)
+    </td>
+    <td class="td-contact">8373972459</td>
+    <td>Gurugram</td>
+    <td>10</td>
+    <td class="td-loc">Gurugram</td>
+    <td class="td-desc-main">cut the call after intro-Aditya</td>
+    
+    <td><span class="stage-badge stage-contacting">Contacting</span></td>
+    <td class="td-note">busy-Aditya</td>
+    
+    <td class="td-date">22 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B918373972459&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+10.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51167" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51166">
+    <td class="td-id">#51166</td>
+    <td class="td-name">
+        monu(online)
+    </td>
+    <td class="td-contact">+919340667793</td>
+    <td>Other</td>
+    <td>9</td>
+    <td class="td-loc">Jaora</td>
+    <td class="td-desc-main">price exp very low 700-Aditya</td>
+    
+    <td><span class="stage-badge stage-invalidleadlocation">Invalid Lead/Location</span></td>
+    <td class="td-note">Only English required, price exp very v…</td>
+    
+    <td class="td-date">22 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B919340667793&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+9.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51166" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51165">
+    <td class="td-id">#51165</td>
+    <td class="td-name">
+        Kabita Majumder(online)
+    </td>
+    <td class="td-contact">+919432856985</td>
+    <td>Kolkata</td>
+    <td>9</td>
+    <td class="td-loc">Kolkata</td>
+    <td class="td-desc-main">Want offline classes-Kundan</td>
+    
+    <td><span class="stage-badge stage-notinterested">Not Interested</span></td>
+    <td class="td-note">Want offline classes-Kundan</td>
+    
+    <td class="td-date">22 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B919432856985&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+9.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51165" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51164">
+    <td class="td-id">#51164</td>
+    <td class="td-name">
+        Sangita sinha(online)
+    </td>
+    <td class="td-contact">9065771970</td>
+    <td>Ranchi</td>
+    <td>7</td>
+    <td class="td-loc">Ranchi</td>
+    <td class="td-desc-main">Received &amp; disconnected~Rohit</td>
+    
+    <td><span class="stage-badge stage-contacting">Contacting</span></td>
+    <td class="td-note">Call disconnected again~Rohit</td>
+    
+    <td class="td-date">22 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B919065771970&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+7.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51164" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51163">
+    <td class="td-id">#51163</td>
+    <td class="td-name">
+        Avik Kesh(online)
+    </td>
+    <td class="td-contact">+919475399569</td>
+    <td>Kolkata</td>
+    <td>3</td>
+    <td class="td-loc">Kolkata</td>
+    <td class="td-desc-main">no answer-s</td>
+    
+    <td><span class="stage-badge stage-contacting">Contacting</span></td>
+    <td class="td-note">Don&#x27;t have time to talk, said he&#x27;ll cal…</td>
+    
+    <td class="td-date">22 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B919475399569&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+3.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51163" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51162">
+    <td class="td-id">#51162</td>
+    <td class="td-name">
+        rajnish Kumar(online)
+    </td>
+    <td class="td-contact">+919102306121</td>
+    <td>Other</td>
+    <td>9</td>
+    <td class="td-loc">gaya</td>
+    <td class="td-desc-main">Followup 5 pm-Aditya</td>
+    
+    <td><span class="stage-badge stage-contacting">Contacting</span></td>
+    <td class="td-note">no requirement -s</td>
+    
+    <td class="td-date">22 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B919102306121&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+9.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51162" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51161">
+    <td class="td-id">#51161</td>
+    <td class="td-name">
+        Mallika Pamulapati(online)
+    </td>
+    <td class="td-contact">+916309118989</td>
+    <td>Other</td>
+    <td>7</td>
+    <td class="td-loc">hyderabad</td>
+    <td class="td-desc-main">call after 5 days-s</td>
+    
+    <td><span class="stage-badge stage-contacting">Contacting</span></td>
+    <td class="td-note">call after 1 week-s</td>
+    
+    <td class="td-date">22 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B916309118989&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+7.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51161" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51160">
+    <td class="td-id">#51160</td>
+    <td class="td-name">
+        khyalilal menaria(online)
+    </td>
+    <td class="td-contact">8160100208</td>
+    <td>Other</td>
+    <td>6</td>
+    <td class="td-loc">Ahmedabad</td>
+    <td class="td-desc-main">Explained all details cx want to start the classes from nex…</td>
+    
+    <td><span class="stage-badge stage-contacting">Contacting</span></td>
+    <td class="td-note">Explained all details cx want to start …</td>
+    
+    <td class="td-date">22 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B918160100208&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+6.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51160" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51159">
+    <td class="td-id">#51159</td>
+    <td class="td-name">
+        Nitin Maheshwari(online)
+    </td>
+    <td class="td-contact">+918439070172</td>
+    <td>Other</td>
+    <td>4</td>
+    <td class="td-loc">Chittorgarh</td>
+    <td class="td-desc-main">pricing find high-Aditya</td>
+    
+    <td><span class="stage-badge stage-contacting">Contacting</span></td>
+    <td class="td-note">pricing find high-Aditya</td>
+    
+    <td class="td-date">22 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B918439070172&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+4.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51159" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51158">
+    <td class="td-id">#51158</td>
+    <td class="td-name">
+        Sandeep Sonkamble(online)
+    </td>
+    <td class="td-contact">+917350862594</td>
+    <td>Other</td>
+    <td>8</td>
+    <td class="td-loc">Nanded</td>
+    <td class="td-desc-main">Not seems much interested, want call after 3-4 days, call o…</td>
+    
+    <td><span class="stage-badge stage-contacting">Contacting</span></td>
+    <td class="td-note">No answer~Rohit</td>
+    
+    <td class="td-date">22 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B917350862594&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+8.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51158" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51157">
+    <td class="td-id">#51157</td>
+    <td class="td-name">
+        Vikas Thakkar(online)
+    </td>
+    <td class="td-contact">+918396979476</td>
+    <td>Other</td>
+    <td>12</td>
+    <td class="td-loc">gurgaon</td>
+    <td class="td-desc-main"></td>
+    
+    <td><span class="stage-badge stage-newlead">New Lead</span></td>
+    <td class="td-note"><span class="td-note-empty">--</span></td>
+    
+    <td class="td-date">22 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B918396979476&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+12.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51157" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51156">
+    <td class="td-id">#51156</td>
+    <td class="td-name">
+        Praneeta Cinematics(online)
+    </td>
+    <td class="td-contact">9270405055</td>
+    <td>Other</td>
+    <td>9</td>
+    <td class="td-loc">Ahilyanagar</td>
+    <td class="td-desc-main">Can&#x27;t talk today, want call tomorrow 24 Nov~Rohit</td>
+    
+    <td><span class="stage-badge stage-contacting">Contacting</span></td>
+    <td class="td-note">No answer-Kundan</td>
+    
+    <td class="td-date">22 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B919270405055&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+9.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51156" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51155">
+    <td class="td-id">#51155</td>
+    <td class="td-name">
+        Shubhangi Patil(online)
+    </td>
+    <td class="td-contact">+919552481908</td>
+    <td>Pune</td>
+    <td>5</td>
+    <td class="td-loc">Pune</td>
+    <td class="td-desc-main">Explained all details cx price exp 2k per month-Kundan</td>
+    
+    <td><span class="stage-badge stage-contacting">Contacting</span></td>
+    <td class="td-note">Explained all details cx price exp 2k p…</td>
+    
+    <td class="td-date">22 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B919552481908&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+5.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51155" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51154">
+    <td class="td-id">#51154</td>
+    <td class="td-name">
+        Karuna(online)
+    </td>
+    <td class="td-contact">+918130057045</td>
+    <td>Ghaziabad</td>
+    <td>4</td>
+    <td class="td-loc">Ghaziabad</td>
+    <td class="td-desc-main">looking for offline-Aditya</td>
+    
+    <td><span class="stage-badge stage-invalidleadlocation">Invalid Lead/Location</span></td>
+    <td class="td-note">looking for offline-Aditya</td>
+    
+    <td class="td-date">22 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B918130057045&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+4.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51154" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51153">
+    <td class="td-id">#51153</td>
+    <td class="td-name">
+        Rekha Baid(online)
+    </td>
+    <td class="td-contact">+919903253888</td>
+    <td>Kolkata</td>
+    <td>8</td>
+    <td class="td-loc">Kolkata</td>
+    <td class="td-desc-main">Wanted offline-aditya</td>
+    
+    <td><span class="stage-badge stage-contacting">Contacting</span></td>
+    <td class="td-note">wanted offline-aditya</td>
+    
+    <td class="td-date">23 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B919903253888&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+8.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51153" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51152">
+    <td class="td-id">#51152</td>
+    <td class="td-name">
+        Smarika Bhargava(online)
+    </td>
+    <td class="td-contact">+919023483944</td>
+    <td>Other</td>
+    <td>5</td>
+    <td class="td-loc">Vadodara</td>
+    <td class="td-desc-main">call back at tuesday at 6 in evening-Aditya</td>
+    
+    <td><span class="stage-badge stage-contacting">Contacting</span></td>
+    <td class="td-note">Call back at Tuesday at 6 in evening-Ad…</td>
+    
+    <td class="td-date">23 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B919023483944&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+5.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51152" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51151">
+    <td class="td-id">#51151</td>
+    <td class="td-name">
+        kanth(online)
+    </td>
+    <td class="td-contact">+919916087800</td>
+    <td>Other</td>
+    <td>7</td>
+    <td class="td-loc">JHzj</td>
+    <td class="td-desc-main">Want offline tuitions~Rohit</td>
+    
+    <td><span class="stage-badge stage-invalidleadlocation">Invalid Lead/Location</span></td>
+    <td class="td-note">Want offline tuitions~Rohit</td>
+    
+    <td class="td-date">23 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B919916087800&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+7.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51151" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51150">
+    <td class="td-id">#51150</td>
+    <td class="td-name">
+        Avdhootanand SARASWATI(online)
+    </td>
+    <td class="td-contact">+919336060330</td>
+    <td>Lucknow</td>
+    <td>10</td>
+    <td class="td-loc">Lucknow</td>
+    <td class="td-desc-main">cut the call after hearing demo charge-Aditya</td>
+    
+    <td><span class="stage-badge stage-contacting">Contacting</span></td>
+    <td class="td-note">Explained details, cx requirement math,…</td>
+    
+    <td class="td-date">23 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B919336060330&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+10.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51150" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51149">
+    <td class="td-id">#51149</td>
+    <td class="td-name">
+        Navneet Sidhu Sandhu(online)
+    </td>
+    <td class="td-contact">7696361287</td>
+    <td>Noida</td>
+    <td>9</td>
+    <td class="td-loc">Noida</td>
+    <td class="td-desc-main">Now looking for offline tutiions, said will call back if ne…</td>
+    
+    <td><span class="stage-badge stage-notinterested">Not Interested</span></td>
+    <td class="td-note">Now looking for offline tutiions, said …</td>
+    
+    <td class="td-date">23 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B917696361287&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+9.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51149" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51148">
+    <td class="td-id">#51148</td>
+    <td class="td-name">
+        Pawan Kumar(online)
+    </td>
+    <td class="td-contact">+919811216004</td>
+    <td>Delhi</td>
+    <td>8</td>
+    <td class="td-loc">Delhi</td>
+    <td class="td-desc-main">Busy-Kundan</td>
+    
+    <td><span class="stage-badge stage-contacting">Contacting</span></td>
+    <td class="td-note">Busy-Kundan</td>
+    
+    <td class="td-date">23 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B919811216004&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+8.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51148" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51147">
+    <td class="td-id">#51147</td>
+    <td class="td-name">
+        Haritha Sanjeev(online)
+    </td>
+    <td class="td-contact">+919000583000</td>
+    <td>Other</td>
+    <td>9</td>
+    <td class="td-loc">Hyderabad</td>
+    <td class="td-desc-main">cancelled demo at last moment never give free demo atleast …</td>
+    
+    <td><span class="stage-badge stage-notinterested">Not Interested</span></td>
+    <td class="td-note">cancelled demo at last moment never giv…</td>
+    
+    <td class="td-date">23 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B919000583000&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+9.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51147" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51146">
+    <td class="td-id">#51146</td>
+    <td class="td-name">
+        Arvind(online)
+    </td>
+    <td class="td-contact">+919872567600</td>
+    <td>Other</td>
+    <td>8</td>
+    <td class="td-loc">Kharar</td>
+    <td class="td-desc-main">Teacher not available for English~Rohit</td>
+    
+    <td><span class="stage-badge stage-contacting">Contacting</span></td>
+    <td class="td-note">Teacher not available for English~Rohit</td>
+    
+    <td class="td-date">23 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B919872567600&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+8.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51146" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51145">
+    <td class="td-id">#51145</td>
+    <td class="td-name">
+        Suraj kumar(online)
+    </td>
+    <td class="td-contact">+919785352505</td>
+    <td>Other</td>
+    <td>6</td>
+    <td class="td-loc">chaumehla</td>
+    <td class="td-desc-main">Busy-Kundan</td>
+    
+    <td><span class="stage-badge stage-contacting">Contacting</span></td>
+    <td class="td-note">Busy-Kundan</td>
+    
+    <td class="td-date">23 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B919785352505&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+6.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51145" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51144">
+    <td class="td-id">#51144</td>
+    <td class="td-name">
+        vishawdeep kaur(online)
+    </td>
+    <td class="td-contact">+918725911121</td>
+    <td>Other</td>
+    <td>3</td>
+    <td class="td-loc">Mohali</td>
+    <td class="td-desc-main">taken offline-Aditya</td>
+    
+    <td><span class="stage-badge stage-notinterested">Not Interested</span></td>
+    <td class="td-note">taken offline-Adeitya</td>
+    
+    <td class="td-date">23 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B918725911121&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+3.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51144" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51143">
+    <td class="td-id">#51143</td>
+    <td class="td-name">
+        Sheikh Ali
+    </td>
+    <td class="td-contact">062684 44278</td>
+    <td>Other</td>
+    <td>9</td>
+    <td class="td-loc">online</td>
+    <td class="td-desc-main">no response-s</td>
+    
+    <td><span class="stage-badge stage-notinterested">Not Interested</span></td>
+    <td class="td-note">no response-s</td>
+    
+    <td class="td-date">22 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B916268444278&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+9.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51143" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51142">
+    <td class="td-id">#51142</td>
+    <td class="td-name">
+        Vali
+    </td>
+    <td class="td-contact">9121112786</td>
+    <td>Other</td>
+    <td>10</td>
+    <td class="td-loc">online</td>
+    <td class="td-desc-main">Call tomorrow 24 nov~Rohit</td>
+    
+    <td><span class="stage-badge stage-contacting">Contacting</span></td>
+    <td class="td-note">out of network coverage area-aditya</td>
+    
+    <td class="td-date">22 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B919121112786&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+10.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51142" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51141">
+    <td class="td-id">#51141</td>
+    <td class="td-name">
+        Lubna Fatima
+    </td>
+    <td class="td-contact">8121552613</td>
+    <td>Other</td>
+    <td>3</td>
+    <td class="td-loc">online</td>
+    <td class="td-desc-main">9 digit number-Aditya</td>
+    
+    <td><span class="stage-badge stage-invalidleadlocation">Invalid Lead/Location</span></td>
+    <td class="td-note">9 digit number-Aditya</td>
+    
+    <td class="td-date">22 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B918121552613&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+3.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51141" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51140">
+    <td class="td-id">#51140</td>
+    <td class="td-name">
+        Lubna Fatima
+    </td>
+    <td class="td-contact">8121552613</td>
+    <td>Other</td>
+    <td>3</td>
+    <td class="td-loc">online</td>
+    <td class="td-desc-main">Dublicate</td>
+    
+    <td><span class="stage-badge stage-newlead">New Lead</span></td>
+    <td class="td-note">Dublicate</td>
+    
+    <td class="td-date">22 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B918121552613&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+3.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51140" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51139">
+    <td class="td-id">#51139</td>
+    <td class="td-name">
+        Tania Atri
+    </td>
+    <td class="td-contact">9797603035</td>
+    <td>Other</td>
+    <td>3</td>
+    <td class="td-loc">online</td>
+    <td class="td-desc-main">Dublicate</td>
+    
+    <td><span class="stage-badge stage-newlead">New Lead</span></td>
+    <td class="td-note">Dublicate</td>
+    
+    <td class="td-date">21 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B919797603035&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+3.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51139" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51138">
+    <td class="td-id">#51138</td>
+    <td class="td-name">
+        Mital
+    </td>
+    <td class="td-contact">360001</td>
+    <td>Other</td>
+    <td>4</td>
+    <td class="td-loc">online</td>
+    <td class="td-desc-main">invalid lead -s</td>
+    
+    <td><span class="stage-badge stage-invalidleadlocation">Invalid Lead/Location</span></td>
+    <td class="td-note">invalid lead -s</td>
+    
+    <td class="td-date">21 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <span class="wa-btn disabled" title="Phone number unavailable">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </span>
+            
+            <button class="open-btn" data-id="51138" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51137">
+    <td class="td-id">#51137</td>
+    <td class="td-name">
+        Ramandeep kaur
+    </td>
+    <td class="td-contact">6239964457</td>
+    <td>Other</td>
+    <td>9</td>
+    <td class="td-loc">online</td>
+    <td class="td-desc-main">like the demo class before demo aggred with cost but now sa…</td>
+    
+    <td><span class="stage-badge stage-failed">Failed</span></td>
+    <td class="td-note">like the demo class before demo aggred …</td>
+    
+    <td class="td-date">21 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B916239964457&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+9.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51137" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51136">
+    <td class="td-id">#51136</td>
+    <td class="td-name">
+        Amrita Shekhar(online)
+    </td>
+    <td class="td-contact">+919873076654</td>
+    <td>Other</td>
+    <td></td>
+    <td class="td-loc">Faridabad</td>
+    <td class="td-desc-main">dub lead, not wanted to pay demo charge-Aditya</td>
+    
+    <td><span class="stage-badge stage-contacting">Contacting</span></td>
+    <td class="td-note">Already inquired yesterday, not wanted …</td>
+    
+    <td class="td-date">20 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B919873076654&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+your+class.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51136" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51135">
+    <td class="td-id">#51135</td>
+    <td class="td-name">
+        Diksha sinha(online)
+    </td>
+    <td class="td-contact">+917004962727</td>
+    <td>Jamshedpur</td>
+    <td>2 class</td>
+    <td class="td-loc">Jamshedpur</td>
+    <td class="td-desc-main"></td>
+    
+    <td><span class="stage-badge stage-newlead">New Lead</span></td>
+    <td class="td-note"><span class="td-note-empty">--</span></td>
+    
+    <td class="td-date">20 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B917004962727&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+2+class.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51135" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51134">
+    <td class="td-id">#51134</td>
+    <td class="td-name">
+        Muruganandan P(online)
+    </td>
+    <td class="td-contact">+918754504807</td>
+    <td>Other</td>
+    <td>3</td>
+    <td class="td-loc">Chennai</td>
+    <td class="td-desc-main">Already enrolled somewhere else~Rohit</td>
+    
+    <td><span class="stage-badge stage-notinterested">Not Interested</span></td>
+    <td class="td-note">Already enrolled somewhere else~Rohit</td>
+    
+    <td class="td-date">20 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B918754504807&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+3.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51134" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51133">
+    <td class="td-id">#51133</td>
+    <td class="td-name">
+        Ishani Singh(online)
+    </td>
+    <td class="td-contact">+917355182536</td>
+    <td>Lucknow</td>
+    <td>8</td>
+    <td class="td-loc">Lucknow</td>
+    <td class="td-desc-main">Already joined somewhere else-Kundan</td>
+    
+    <td><span class="stage-badge stage-notinterested">Not Interested</span></td>
+    <td class="td-note">Already joined somewhere else-Kundan</td>
+    
+    <td class="td-date">20 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B917355182536&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+8.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51133" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51132">
+    <td class="td-id">#51132</td>
+    <td class="td-name">
+        chetana Deshmukh(online)
+    </td>
+    <td class="td-contact">+917709154664</td>
+    <td>Other</td>
+    <td></td>
+    <td class="td-loc">Amravati Maharashtra</td>
+    <td class="td-desc-main">taken admission inj khare classes-Aditya</td>
+    
+    <td><span class="stage-badge stage-notinterested">Not Interested</span></td>
+    <td class="td-note">taken admission in khare classes,-Aditya</td>
+    
+    <td class="td-date">20 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B917709154664&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+your+class.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51132" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51131">
+    <td class="td-id">#51131</td>
+    <td class="td-name">
+        Tanveer Kalsi(online)
+    </td>
+    <td class="td-contact">+917529074103</td>
+    <td>Other</td>
+    <td>Ukg</td>
+    <td class="td-loc">Zira</td>
+    <td class="td-desc-main"></td>
+    
+    <td><span class="stage-badge stage-newlead">New Lead</span></td>
+    <td class="td-note"><span class="td-note-empty">--</span></td>
+    
+    <td class="td-date">20 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B917529074103&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+Ukg.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51131" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51130">
+    <td class="td-id">#51130</td>
+    <td class="td-name">
+        Shilpa Dogra(online)
+    </td>
+    <td class="td-contact">+918872068323</td>
+    <td>Other</td>
+    <td>7</td>
+    <td class="td-loc">Mohali</td>
+    <td class="td-desc-main">Want monthly, fee expectation 3k~Rohit</td>
+    
+    <td><span class="stage-badge stage-notinterested">Not Interested</span></td>
+    <td class="td-note">Want monthly, fee expectation 3k~Rohit</td>
+    
+    <td class="td-date">20 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B918872068323&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+7.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51130" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51129">
+    <td class="td-id">#51129</td>
+    <td class="td-name">
+        A. saxena(online)
+    </td>
+    <td class="td-contact">+919503704744</td>
+    <td>Other</td>
+    <td>8</td>
+    <td class="td-loc">Jaipur</td>
+    <td class="td-desc-main">taking vantu group class not satisfied but want next sessio…</td>
+    
+    <td><span class="stage-badge stage-contacting">Contacting</span></td>
+    <td class="td-note">taking vantu group class not satisfied …</td>
+    
+    <td class="td-date">20 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B919503704744&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+8.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51129" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51128">
+    <td class="td-id">#51128</td>
+    <td class="td-name">
+        Subhash Sonkar(online)
+    </td>
+    <td class="td-contact">+919987929108</td>
+    <td>Other</td>
+    <td>5</td>
+    <td class="td-loc">mumbai</td>
+    <td class="td-desc-main">Fraud parents must take demo charge-Kundan</td>
+    
+    <td><span class="stage-badge stage-contacting">Contacting</span></td>
+    <td class="td-note">exams are starting, will think after ex…</td>
+    
+    <td class="td-date">20 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B919987929108&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+5.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51128" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51127">
+    <td class="td-id">#51127</td>
+    <td class="td-name">
+        KAMALANGSU DE(online)
+    </td>
+    <td class="td-contact">+919474449238</td>
+    <td>Other</td>
+    <td>5</td>
+    <td class="td-loc">Haldia</td>
+    <td class="td-desc-main">want in new session in march-s</td>
+    
+    <td><span class="stage-badge stage-contacting">Contacting</span></td>
+    <td class="td-note">want in new session in march-s</td>
+    
+    <td class="td-date">20 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B919474449238&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+5.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51127" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51126">
+    <td class="td-id">#51126</td>
+    <td class="td-name">
+        Iqbal Akhtar(online)
+    </td>
+    <td class="td-contact">+917970655546</td>
+    <td>Jamshedpur</td>
+    <td>11 th for Maths PCM CBSE</td>
+    <td class="td-loc">jamshedpur</td>
+    <td class="td-desc-main"></td>
+    
+    <td><span class="stage-badge stage-newlead">New Lead</span></td>
+    <td class="td-note"><span class="td-note-empty">--</span></td>
+    
+    <td class="td-date">20 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B917970655546&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+11+th+for+Maths+PCM+CBSE.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51126" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51125">
+    <td class="td-id">#51125</td>
+    <td class="td-name">
+        Beigh Affan Beigh(online)
+    </td>
+    <td class="td-contact">+919541584595</td>
+    <td>Other</td>
+    <td>6</td>
+    <td class="td-loc">baramulla</td>
+    <td class="td-desc-main">details explained but hesitate to to pay emo charge must ta…</td>
+    
+    <td><span class="stage-badge stage-contacting">Contacting</span></td>
+    <td class="td-note">details explained but hesitate to to pa…</td>
+    
+    <td class="td-date">20 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B919541584595&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+6.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51125" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51124">
+    <td class="td-id">#51124</td>
+    <td class="td-name">
+        Tanushree Sharma(online)
+    </td>
+    <td class="td-contact">+919863100187</td>
+    <td>Other</td>
+    <td>9</td>
+    <td class="td-loc">Shillong</td>
+    <td class="td-desc-main">Explained details, followup tomorrow-Aditya</td>
+    
+    <td><span class="stage-badge stage-contacting">Contacting</span></td>
+    <td class="td-note">busy-s</td>
+    
+    <td class="td-date">20 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B919863100187&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+9.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51124" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51123">
+    <td class="td-id">#51123</td>
+    <td class="td-name">
+        shabana(online)
+    </td>
+    <td class="td-contact">8639638462</td>
+    <td>Other</td>
+    <td>10</td>
+    <td class="td-loc">Hyd</td>
+    <td class="td-desc-main">Now saying want offline tuitions~Rohit</td>
+    
+    <td><span class="stage-badge stage-notinterested">Not Interested</span></td>
+    <td class="td-note">Now saying want offline tuitions~Rohit</td>
+    
+    <td class="td-date">20 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B918639638462&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+10.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51123" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51122">
+    <td class="td-id">#51122</td>
+    <td class="td-name">
+        Kavita Chaturvedi(online)
+    </td>
+    <td class="td-contact">+919713235517</td>
+    <td>Other</td>
+    <td>6</td>
+    <td class="td-loc">Jabalpur</td>
+    <td class="td-desc-main">price exp low, followup monday-Aditya</td>
+    
+    <td><span class="stage-badge stage-contacting">Contacting</span></td>
+    <td class="td-note">No answer-Aditya</td>
+    
+    <td class="td-date">20 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B919713235517&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+6.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51122" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51121">
+    <td class="td-id">#51121</td>
+    <td class="td-name">
+        anju tiwari(online)
+    </td>
+    <td class="td-contact">+917291091387</td>
+    <td>Other</td>
+    <td>9</td>
+    <td class="td-loc">Faridabad</td>
+    <td class="td-desc-main">details explained want demo coming monday 23rd nov-s</td>
+    
+    <td><span class="stage-badge stage-contacting">Contacting</span></td>
+    <td class="td-note">no Answer-Aditya</td>
+    
+    <td class="td-date">20 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B917291091387&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+9.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51121" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51120">
+    <td class="td-id">#51120</td>
+    <td class="td-name">
+        Beautyarindam Singh(online)
+    </td>
+    <td class="td-contact">+919955512132</td>
+    <td>Other</td>
+    <td></td>
+    <td class="td-loc">Daltonganj</td>
+    <td class="td-desc-main">Bihar,mistakenly applied-Aditya</td>
+    
+    <td><span class="stage-badge stage-invalidleadlocation">Invalid Lead/Location</span></td>
+    <td class="td-note"><span class="td-note-empty">--</span></td>
+    
+    <td class="td-date">20 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B919955512132&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+your+class.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51120" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51119">
+    <td class="td-id">#51119</td>
+    <td class="td-name">
+        Simi Dhamija(online)
+    </td>
+    <td class="td-contact">+918847648317</td>
+    <td>Other</td>
+    <td>1</td>
+    <td class="td-loc">Jalandhar</td>
+    <td class="td-desc-main">Std 1 student~Rohit</td>
+    
+    <td><span class="stage-badge stage-invalidleadlocation">Invalid Lead/Location</span></td>
+    <td class="td-note">Std 1 student~Rohit</td>
+    
+    <td class="td-date">20 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B918847648317&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+1.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51119" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51118">
+    <td class="td-id">#51118</td>
+    <td class="td-name">
+        Ganesh Malla(online)
+    </td>
+    <td class="td-contact">+919741332969</td>
+    <td>Other</td>
+    <td>4</td>
+    <td class="td-loc">Bengaluru</td>
+    <td class="td-desc-main">demo class-Aditya</td>
+    
+    <td><span class="stage-badge stage-democonducted">Demo Conducted</span></td>
+    <td class="td-note">cx require english, pitched 11k for 3 d…</td>
+    
+    <td class="td-date">20 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B919741332969&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+4.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51118" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51117">
+    <td class="td-id">#51117</td>
+    <td class="td-name">
+        Nishu Deep Taxak(online)
+    </td>
+    <td class="td-contact">+919996690146</td>
+    <td>Delhi</td>
+    <td>3</td>
+    <td class="td-loc">Delhi</td>
+    <td class="td-desc-main">details explained want to discuss follow up-s</td>
+    
+    <td><span class="stage-badge stage-contacting">Contacting</span></td>
+    <td class="td-note">no answer-s</td>
+    
+    <td class="td-date">20 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B919996690146&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+3.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51117" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51116">
+    <td class="td-id">#51116</td>
+    <td class="td-name">
+        Renu Mishra Dubey(online)
+    </td>
+    <td class="td-contact">+919453760257</td>
+    <td>Other</td>
+    <td>2</td>
+    <td class="td-loc">Anapara sonebhadra</td>
+    <td class="td-desc-main"></td>
+    
+    <td><span class="stage-badge stage-newlead">New Lead</span></td>
+    <td class="td-note"><span class="td-note-empty">--</span></td>
+    
+    <td class="td-date">20 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B919453760257&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+2.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51116" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51115">
+    <td class="td-id">#51115</td>
+    <td class="td-name">
+        Shelly Naveen Mehta(online)
+    </td>
+    <td class="td-contact">+919646506780</td>
+    <td>Delhi</td>
+    <td>Class 1</td>
+    <td class="td-loc">Delhi</td>
+    <td class="td-desc-main"></td>
+    
+    <td><span class="stage-badge stage-newlead">New Lead</span></td>
+    <td class="td-note"><span class="td-note-empty">--</span></td>
+    
+    <td class="td-date">21 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B919646506780&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+Class+1.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51115" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51114">
+    <td class="td-id">#51114</td>
+    <td class="td-name">
+        Shweta Ashweeni Singh(online)
+    </td>
+    <td class="td-contact">+917838927202</td>
+    <td>Lucknow</td>
+    <td>4</td>
+    <td class="td-loc">Lucknow</td>
+    <td class="td-desc-main">Low expectation, can&#x27;t afford~Rohit</td>
+    
+    <td><span class="stage-badge stage-notinterested">Not Interested</span></td>
+    <td class="td-note">Low expectation, can&#x27;t afford~Rohit</td>
+    
+    <td class="td-date">21 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B917838927202&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+4.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51114" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51113">
+    <td class="td-id">#51113</td>
+    <td class="td-name">
+        Prachi Raut Tanpure(online)
+    </td>
+    <td class="td-contact">+918919039215</td>
+    <td>Pune</td>
+    <td></td>
+    <td class="td-loc">Pune</td>
+    <td class="td-desc-main">taken local online-Aditya</td>
+    
+    <td><span class="stage-badge stage-notinterested">Not Interested</span></td>
+    <td class="td-note">already taken in some local classes-Adi…</td>
+    
+    <td class="td-date">21 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B918919039215&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+your+class.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51113" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51112">
+    <td class="td-id">#51112</td>
+    <td class="td-name">
+        Darshak D Kharod(online)
+    </td>
+    <td class="td-contact">9825516925</td>
+    <td>Other</td>
+    <td>10</td>
+    <td class="td-loc">Rajkot</td>
+    <td class="td-desc-main">Didn&#x27;t mention any reason, said not interested~Rohit</td>
+    
+    <td><span class="stage-badge stage-notinterested">Not Interested</span></td>
+    <td class="td-note">Didn&#x27;t mention any reason, said not int…</td>
+    
+    <td class="td-date">21 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B919825516925&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+10.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51112" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51111">
+    <td class="td-id">#51111</td>
+    <td class="td-name">
+        Sulbha Gupta(online)
+    </td>
+    <td class="td-contact">+918105176200</td>
+    <td>Other</td>
+    <td></td>
+    <td class="td-loc">Indore</td>
+    <td class="td-desc-main">already joined PW -s</td>
+    
+    <td><span class="stage-badge stage-notinterested">Not Interested</span></td>
+    <td class="td-note">already joined PW -s</td>
+    
+    <td class="td-date">21 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B918105176200&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+your+class.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51111" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51110">
+    <td class="td-id">#51110</td>
+    <td class="td-name">
+        Anjana Singh(online)
+    </td>
+    <td class="td-contact">+917300970802</td>
+    <td>Other</td>
+    <td>3</td>
+    <td class="td-loc">Agra</td>
+    <td class="td-desc-main">cut the call after hearing price-Aditya</td>
+    
+    <td><span class="stage-badge stage-notinterested">Not Interested</span></td>
+    <td class="td-note">Details explained, cx required math, sc…</td>
+    
+    <td class="td-date">21 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B917300970802&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+3.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51110" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51109">
+    <td class="td-id">#51109</td>
+    <td class="td-name">
+        Vichitra kumar(online)
+    </td>
+    <td class="td-contact">9927096590</td>
+    <td>Other</td>
+    <td>7</td>
+    <td class="td-loc">Kashipur</td>
+    <td class="td-desc-main">price exp very low-Aditya</td>
+    
+    <td><span class="stage-badge stage-notinterested">Not Interested</span></td>
+    <td class="td-note">Explained details, never taken online c…</td>
+    
+    <td class="td-date">21 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B919927096590&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+7.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51109" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51108">
+    <td class="td-id">#51108</td>
+    <td class="td-name">
+        Udham Yadav(online)
+    </td>
+    <td class="td-contact">+919425373666</td>
+    <td>Other</td>
+    <td>3</td>
+    <td class="td-loc">Bhopal</td>
+    <td class="td-desc-main">cut call in middle of conversation-Aditya</td>
+    
+    <td><span class="stage-badge stage-contacting">Contacting</span></td>
+    <td class="td-note">NOt seems intrested, cut the call in mi…</td>
+    
+    <td class="td-date">21 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B919425373666&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+3.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51108" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51107">
+    <td class="td-id">#51107</td>
+    <td class="td-name">
+        Simontini Das(online)
+    </td>
+    <td class="td-contact">+919717722733</td>
+    <td>Noida</td>
+    <td>4</td>
+    <td class="td-loc">Greater Noida</td>
+    <td class="td-desc-main">mutilpe dub lead no answer-s</td>
+    
+    <td><span class="stage-badge stage-contacting">Contacting</span></td>
+    <td class="td-note">mutilpe dub lead no answer-s</td>
+    
+    <td class="td-date">21 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B919717722733&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+4.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51107" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51106">
+    <td class="td-id">#51106</td>
+    <td class="td-name">
+        Iffat imam(online)
+    </td>
+    <td class="td-contact">+918651672658</td>
+    <td>Patna</td>
+    <td>4</td>
+    <td class="td-loc">Patna</td>
+    <td class="td-desc-main">Busy~Rohit</td>
+    
+    <td><span class="stage-badge stage-contacting">Contacting</span></td>
+    <td class="td-note">Busy~Rohit</td>
+    
+    <td class="td-date">21 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B918651672658&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+4.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51106" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51105">
+    <td class="td-id">#51105</td>
+    <td class="td-name">
+        Mayuri Mahajan(online)
+    </td>
+    <td class="td-contact">+919594908283</td>
+    <td>Other</td>
+    <td>7</td>
+    <td class="td-loc">Kalyan</td>
+    <td class="td-desc-main">call back on monday 1st half-s</td>
+    
+    <td><span class="stage-badge stage-contacting">Contacting</span></td>
+    <td class="td-note">busy-s</td>
+    
+    <td class="td-date">21 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B919594908283&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+7.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51105" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51104">
+    <td class="td-id">#51104</td>
+    <td class="td-name">
+        Harshang Dave(online)
+    </td>
+    <td class="td-contact">9824412088</td>
+    <td>Other</td>
+    <td>7</td>
+    <td class="td-loc">Rajkot</td>
+    <td class="td-desc-main">Want call on 1 December~Rohit</td>
+    
+    <td><span class="stage-badge stage-contacting">Contacting</span></td>
+    <td class="td-note">Busy-Kundan</td>
+    
+    <td class="td-date">21 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B919824412088&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+class+7.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51104" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+<tr data-id="51103">
+    <td class="td-id">#51103</td>
+    <td class="td-name">
+        Shawetangi Kala Jain(online)
+    </td>
+    <td class="td-contact">+917773872626</td>
+    <td>Other</td>
+    <td></td>
+    <td class="td-loc">bhilai</td>
+    <td class="td-desc-main">busy-Aditya</td>
+    
+    <td><span class="stage-badge stage-contacting">Contacting</span></td>
+    <td class="td-note">busy-Aditya</td>
+    
+    <td class="td-date">21 Nov 2026</td>
+    
+    <td class="actions-cell">
+        <div class="row-actions" onclick="event.stopPropagation();">
+            
+            <a href="https://api.whatsapp.com/send?phone=%2B917773872626&amp;text=Hi%2C+Greetings+from+Truestudez.+We+received+inquiry+for+home+tuitions+for+your+class.+When+will+be+good+time+talk%3F" class="wa-btn" target="_blank" rel="noopener noreferrer" title="Send WhatsApp">
+                <i class="bi bi-whatsapp"></i> Send WhatsApp
+            </a>
+            
+            <button class="open-btn" data-id="51103" title="Open details"><i class="bi bi-arrow-right-short"></i></button>
+        </div>
+    </td>
+</tr>
+
+</tbody>
+</table>
+</div>
+</div>
+
+<!-- Pagination -->
+
+<div class="pagination-wrap">
+    <span class="page-info">
+        Showing 901-1000 of 40007
+    </span>
+    <div class="page-buttons">
+        <a class="page-btn " href="?page=9">
+            <i class="bi bi-chevron-left"></i>
+        </a>
+        
+            
+                <a class="page-btn" href="?page=1">1</a>
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+                <span class="page-btn disabled" style="border:none;">...</span>
+            
+        
+            
+                <a class="page-btn" href="?page=7">7</a>
+            
+        
+            
+                <a class="page-btn" href="?page=8">8</a>
+            
+        
+            
+                <a class="page-btn" href="?page=9">9</a>
+            
+        
+            
+                <span class="page-btn active">10</span>
+            
+        
+            
+                <a class="page-btn" href="?page=11">11</a>
+            
+        
+            
+                <a class="page-btn" href="?page=12">12</a>
+            
+        
+            
+                <a class="page-btn" href="?page=13">13</a>
+            
+        
+            
+                <span class="page-btn disabled" style="border:none;">...</span>
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+        
+            
+                <a class="page-btn" href="?page=401">401</a>
+            
+        
+        <a class="page-btn " href="?page=11">
+            <i class="bi bi-chevron-right"></i>
+        </a>
+    </div>
+</div>
+
+
+<!-- Overlay -->
+<div class="panel-overlay" id="panelOverlay"></div>
+
+<!-- Side Panel -->
+<div class="side-panel" id="sidePanel">
+    <div class="panel-header">
+        <h6>Lead Details <span class="query-id-badge" id="panelQueryId"></span></h6>
+        <button class="panel-close" id="panelClose"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="panel-body">
+        <div class="notes-header">
+            <h6><i class="bi bi-chat-left-text" style="margin-right:6px;"></i>Notes</h6>
+            <span class="notes-count" id="notesCount">0</span>
+        </div>
+        <div class="notes-list" id="notesList">
+            <div class="notes-empty">
+                <i class="bi bi-chat-square-text"></i>
+                No notes yet
+            </div>
+        </div>
+        <div class="note-input-wrap">
+            <textarea id="newNote" rows="2" placeholder="Write a note..."></textarea>
+        </div>
+
+        <hr class="divider">
+
+        <div class="field-row">
+            <div class="field-group">
+                <label>Name</label>
+                <input type="text" id="pName">
+            </div>
+            <div class="field-group">
+                <label>Contact</label>
+                <input type="text" id="pContact">
+            </div>
+        </div>
+        <div class="field-row">
+            <div class="field-group">
+                <label>City</label>
+                <select id="pCity">
+                    
+                    <option value="patna">Patna</option>
+                    
+                    <option value="delhi">Delhi</option>
+                    
+                    <option value="pune">Pune</option>
+                    
+                    <option value="ranchi">Ranchi</option>
+                    
+                    <option value="bhubaneswar">Bhubaneswar</option>
+                    
+                    <option value="dehradun">Dehradun</option>
+                    
+                    <option value="guwahati">Guwahati</option>
+                    
+                    <option value="lucknow">Lucknow</option>
+                    
+                    <option value="noida">Noida</option>
+                    
+                    <option value="gurugram">Gurugram</option>
+                    
+                    <option value="jamshedpur">Jamshedpur</option>
+                    
+                    <option value="ghaziabad">Ghaziabad</option>
+                    
+                    <option value="dhanbad">Dhanbad</option>
+                    
+                    <option value="cuttack">Cuttack</option>
+                    
+                    <option value="raipur">Raipur</option>
+                    
+                    <option value="kolkata">Kolkata</option>
+                    
+                    <option value="other">Other</option>
+                    
+                </select>
+            </div>
+            <div class="field-group">
+                <label>Standard</label>
+                <select id="pStandard">
+                    <option value="">--</option>
+                    <option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option>
+                    <option value="10">10</option>
+                    <option value="11">11</option>
+                    <option value="12">12</option>
+                </select>
+            </div>
+        </div>
+        <div class="field-row">
+            <div class="field-group">
+                <label>Location</label>
+                <input type="text" id="pLocation">
+            </div>
+            <div class="field-group">
+                <label>School</label>
+                <input type="text" id="pSchool">
+            </div>
+        </div>
+        <div class="field-row">
+            <div class="field-group">
+                <label>Source</label>
+                <input type="text" id="pSource">
+            </div>
+            <div class="field-group">
+                <label>Lead Stage</label>
+                <select id="pLeadStage">
+                    
+                    <option value="New Lead">New Lead</option>
+                    
+                    <option value="Contacting">Contacting</option>
+                    
+                    <option value="Interested">Interested</option>
+                    
+                    <option value="Not Interested">Not Interested</option>
+                    
+                    <option value="Demo Conducted">Demo Conducted</option>
+                    
+                    <option value="Failed">Failed</option>
+                    
+                    <option value="Solved">Solved</option>
+                    
+                    <option value="Invalid Lead/Location">Invalid Lead/Location</option>
+                    
+                </select>
+            </div>
+        </div>
+        <div class="field-group">
+            <label>Description</label>
+            <textarea id="pDescription" rows="2"></textarea>
+        </div>
+        <div class="field-group">
+            <label>Special Requirement</label>
+            <textarea id="pSpecialReq" rows="2"></textarea>
+        </div>
+        <div class="field-group">
+            <label>Follow-up Date</label>
+            <input type="date" id="pFollowupDate">
+        </div>
+        <div class="meta-row">
+            <span><strong>Created</strong> <span id="pCreated"></span></span>
+            <span><strong>Updated</strong> <span id="pUpdated"></span></span>
+        </div>
+    </div>
+    <div class="panel-footer">
+        <a href="#" class="btn-whatsapp disabled" id="panelWhatsappBtn" target="_blank" rel="noopener noreferrer">
+            <i class="bi bi-whatsapp"></i> Send WhatsApp
+        </a>
+        <button class="btn-save" id="saveBtn"><i class="bi bi-check2-circle"></i> Save Changes</button>
+        <button class="btn-cancel" id="cancelBtn">Close</button>
+    </div>
+</div>
+
+<!-- Toast -->
+<div class="toast-msg" id="toast"></div>
+
+<script>
+const csrfToken = '7qZyjD3IgOHu1lk9ZKJ9Ybj6SPxY29MMc855GPdFYGs1YNVXXAsp4xtMS5GVJjdg';
+let currentQueryId = null;
+let panelDataLoaded = false;
+
+/* ===== Column Resizing ===== */
+(function() {
+    const table = document.getElementById('crmTable');
+    const tableScroll = document.getElementById('crmTableScroll');
+    const topScroll = document.getElementById('crmTableTopScroll');
+    const topScrollInner = document.getElementById('crmTableTopScrollInner');
+    const headers = Array.from(table.querySelectorAll('thead th'));
+    const storageKey = 'crm-column-widths:' + window.location.pathname;
+    let activeHandle = null, startX = 0, startW = 0, th = null;
+    let syncLocked = false;
+
+    function getHeaderWidths() {
+        return headers.map(header => Math.round(header.getBoundingClientRect().width));
+    }
+
+    function syncTableWidth() {
+        const totalWidth = headers.reduce((sum, header) => sum + header.offsetWidth, 0);
+        table.style.width = totalWidth + 'px';
+        topScrollInner.style.width = totalWidth + 'px';
+    }
+
+    function syncScroll(source, target) {
+        if (syncLocked || source.scrollLeft === target.scrollLeft) return;
+        syncLocked = true;
+        target.scrollLeft = source.scrollLeft;
+        requestAnimationFrame(() => { syncLocked = false; });
+    }
+
+    function applyWidths(widths) {
+        headers.forEach((header, index) => {
+            const width = Number(widths[index]);
+            if (Number.isFinite(width) && width > 0) {
+                header.style.width = width + 'px';
+            }
+        });
+        syncTableWidth();
+    }
+
+    function persistWidths() {
+        sessionStorage.setItem(storageKey, JSON.stringify(getHeaderWidths()));
+    }
+
+    let storedWidths = null;
+    try {
+        storedWidths = JSON.parse(sessionStorage.getItem(storageKey) || 'null');
+    } catch (error) {
+        storedWidths = null;
+    }
+
+    const hasStoredWidths = Array.isArray(storedWidths) && storedWidths.length === headers.length;
+    applyWidths(hasStoredWidths ? storedWidths : getHeaderWidths());
+    if (!hasStoredWidths) {
+        persistWidths();
+    }
+
+    headers.forEach(h => {
+        const handle = h.querySelector('.resize-handle');
+        if (!handle) return;
+        handle.addEventListener('mousedown', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            activeHandle = this;
+            th = h;
+            startX = e.pageX;
+            startW = h.offsetWidth;
+            activeHandle.classList.add('active');
+            document.body.classList.add('col-resizing');
+        });
+    });
+
+    document.addEventListener('mousemove', function(e) {
+        if (!activeHandle) return;
+        const diff = e.pageX - startX;
+        const newW = Math.max(60, startW + diff);
+        th.style.width = newW + 'px';
+        syncTableWidth();
+    });
+
+    document.addEventListener('mouseup', function() {
+        if (!activeHandle) return;
+        activeHandle.classList.remove('active');
+        document.body.classList.remove('col-resizing');
+        activeHandle = null;
+        th = null;
+        persistWidths();
+    });
+
+    tableScroll.addEventListener('scroll', function() {
+        syncScroll(tableScroll, topScroll);
+    });
+    topScroll.addEventListener('scroll', function() {
+        syncScroll(topScroll, tableScroll);
+    });
+    window.addEventListener('resize', syncTableWidth);
+})();
+
+/* ===== Filters ===== */
+const filterForm = document.getElementById('filterForm');
+const filterRows = document.getElementById('filterRows');
+const filterRowTemplate = document.getElementById('filterRowTemplate');
+const addFilterBtn = document.getElementById('addFilterBtn');
+
+function syncFilterRow(row) {
+    const fieldSelect = row.querySelector('.js-filter-field');
+    const typeSelect = row.querySelector('.js-filter-type');
+    const valueInput = row.querySelector('.js-filter-value');
+    const isStandard = fieldSelect.value === 'standard';
+
+    Array.from(typeSelect.options).forEach(option => {
+        const standardOnly = option.dataset.standardOnly === 'true';
+        if (!standardOnly) return;
+        option.disabled = !isStandard;
+        option.hidden = !isStandard;
+    });
+
+    if (!isStandard && ['lt', 'lte', 'gt', 'gte'].includes(typeSelect.value)) {
+        typeSelect.value = 'contains';
+    }
+
+    valueInput.inputMode = isStandard ? 'numeric' : 'text';
+    valueInput.placeholder = isStandard ? 'e.g. 5' : 'Value...';
+}
+
+function syncFilterRows() {
+    const rows = Array.from(filterRows.querySelectorAll('[data-filter-row]'));
+    rows.forEach(syncFilterRow);
+    rows.forEach(row => {
+        const removeBtn = row.querySelector('[data-remove-filter]');
+        removeBtn.style.visibility = rows.length > 1 ? 'visible' : 'hidden';
+    });
+}
+
+addFilterBtn.addEventListener('click', function() {
+    const fragment = filterRowTemplate.content.cloneNode(true);
+    filterRows.appendChild(fragment);
+    syncFilterRows();
+});
+
+filterRows.addEventListener('change', function(e) {
+    const row = e.target.closest('[data-filter-row]');
+    if (!row) return;
+    if (e.target.classList.contains('js-filter-field')) {
+        syncFilterRow(row);
+    }
+});
+
+filterRows.addEventListener('click', function(e) {
+    const removeBtn = e.target.closest('[data-remove-filter]');
+    if (!removeBtn) return;
+    const row = removeBtn.closest('[data-filter-row]');
+    if (!row) return;
+    row.remove();
+    if (!filterRows.querySelector('[data-filter-row]')) {
+        const fragment = filterRowTemplate.content.cloneNode(true);
+        filterRows.appendChild(fragment);
+    }
+    syncFilterRows();
+});
+
+filterForm.addEventListener('submit', function() {
+    filterRows.querySelectorAll('[data-filter-row]').forEach(row => {
+        const fieldValue = row.querySelector('.js-filter-field').value.trim();
+        const typeValue = row.querySelector('.js-filter-type').value.trim();
+        const input = row.querySelector('.js-filter-value');
+        const valueText = input.value.trim();
+        const isComplete = fieldValue && typeValue && valueText;
+        row.querySelectorAll('select, input').forEach(element => {
+            element.disabled = !isComplete;
+        });
+    });
+});
+
+syncFilterRows();
+
+/* ===== Panel open/close ===== */
+const overlay = document.getElementById('panelOverlay');
+const panel = document.getElementById('sidePanel');
+const panelWhatsappBtn = document.getElementById('panelWhatsappBtn');
+const saveBtn = document.getElementById('saveBtn');
+
+function getField(id) {
+    return document.getElementById(id);
+}
+
+function setFieldValue(id, value) {
+    const field = getField(id);
+    if (field) field.value = value || '';
+}
+
+function getFieldValue(id) {
+    const field = getField(id);
+    return field ? field.value : '';
+}
+
+function setFieldChecked(id, checked) {
+    const field = getField(id);
+    if (field) field.checked = !!checked;
+}
+
+function setFieldText(id, value) {
+    const field = getField(id);
+    if (field) field.textContent = value || '';
+}
+
+function setPanelLoading(isLoading) {
+    saveBtn.disabled = isLoading || !panelDataLoaded;
+    if (isLoading) {
+        saveBtn.classList.add('saving');
+        saveBtn.innerHTML = '<i class="bi bi-arrow-repeat"></i> Loading...';
+        return;
+    }
+    saveBtn.classList.remove('saving');
+    saveBtn.innerHTML = '<i class="bi bi-check2-circle"></i> Save Changes';
+}
+
+function openPanel() { overlay.classList.add('open'); panel.classList.add('open'); document.body.style.overflow = 'hidden'; }
+function closePanel() {
+    overlay.classList.remove('open');
+    panel.classList.remove('open');
+    document.body.style.overflow = '';
+    currentQueryId = null;
+    panelDataLoaded = false;
+    setPanelLoading(false);
+    setPanelWhatsapp('');
+}
+document.getElementById('panelClose').addEventListener('click', closePanel);
+document.getElementById('cancelBtn').addEventListener('click', closePanel);
+overlay.addEventListener('click', closePanel);
+document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closePanel(); });
+
+function setPanelWhatsapp(url) {
+    if (url) {
+        panelWhatsappBtn.href = url;
+        panelWhatsappBtn.classList.remove('disabled');
+        panelWhatsappBtn.setAttribute('aria-disabled', 'false');
+        return;
+    }
+    panelWhatsappBtn.href = '#';
+    panelWhatsappBtn.classList.add('disabled');
+    panelWhatsappBtn.setAttribute('aria-disabled', 'true');
+}
+
+setPanelLoading(false);
+setPanelWhatsapp('');
+
+/* ===== Row clicks ===== */
+document.querySelectorAll('.open-btn').forEach(btn => {
+    btn.addEventListener('click', function(e) { e.stopPropagation(); loadQuery(this.dataset.id); });
+});
+document.querySelectorAll('tbody tr[data-id]').forEach(row => {
+    row.addEventListener('click', function() { loadQuery(this.dataset.id); });
+});
+
+function loadQuery(id) {
+    currentQueryId = id;
+    panelDataLoaded = false;
+    setPanelLoading(true);
+    document.getElementById('panelQueryId').textContent = '#' + id;
+    setPanelWhatsapp('');
+    openPanel();
+    fetch('/crm/query/' + id + '/')
+        .then(r => {
+            if (!r.ok) throw new Error('Failed to load');
+            return r.json();
+        })
+        .then(data => {
+            setFieldValue('pName', data.name);
+            setFieldValue('pContact', data.student_contact);
+            setFieldValue('pCity', data.city);
+            setFieldValue('pStandard', data.standard);
+            setFieldValue('pLocation', data.location);
+            setFieldValue('pSchool', data.school);
+            setFieldValue('pSource', data.source);
+            setFieldValue('pLeadStage', data.lead_stage || 'New Lead');
+            setFieldValue('pDescription', data.description);
+            setFieldValue('pSpecialReq', data.special_requirement);
+            setFieldValue('pFollowupDate', data.followup_date);
+            setFieldText('pCreated', data.created_at);
+            setFieldText('pUpdated', data.updated_at);
+            setFieldValue('newNote', '');
+            setPanelWhatsapp(data.whatsapp_url || '');
+            renderNotes(data.notes);
+            panelDataLoaded = true;
+            setPanelLoading(false);
+        })
+        .catch(() => {
+            panelDataLoaded = false;
+            closePanel();
+            showToast('Could not load lead details', true);
+        });
+}
+
+function renderNotes(notes) {
+    const list = document.getElementById('notesList');
+    const count = document.getElementById('notesCount');
+    if (notes && notes.length > 0) {
+        count.textContent = notes.length;
+        const sorted = [...notes].reverse();
+        list.innerHTML = sorted.map(n =>
+            '<div class="note-item"><div class="note-date">' + escapeHtml(n.date) + '</div><div class="note-content">' + escapeHtml(n.content) + '</div></div>'
+        ).join('');
+    } else {
+        count.textContent = '0';
+        list.innerHTML = '<div class="notes-empty"><i class="bi bi-chat-square-text"></i>No notes yet</div>';
+    }
+}
+
+function escapeHtml(t) { const d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
+
+function showToast(msg, isError) {
+    const toast = document.getElementById('toast');
+    toast.innerHTML = (isError ? '<i class="bi bi-exclamation-circle"></i> ' : '<i class="bi bi-check-circle-fill"></i> ') + escapeHtml(msg);
+    toast.style.background = isError ? 'var(--red)' : 'var(--text)';
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2500);
+}
+
+/* ===== Save ===== */
+saveBtn.addEventListener('click', function() {
+    if (!currentQueryId || !panelDataLoaded) {
+        showToast('Lead details are still loading', true);
+        return;
+    }
+    const btn = this;
+    btn.classList.add('saving');
+    btn.disabled = true;
+    btn.innerHTML = '<i class="bi bi-arrow-repeat"></i> Saving...';
+
+    const fd = new FormData();
+    fd.append('name', getFieldValue('pName'));
+    fd.append('student_contact', getFieldValue('pContact'));
+    fd.append('city', getFieldValue('pCity'));
+    fd.append('standard', getFieldValue('pStandard'));
+    fd.append('location', getFieldValue('pLocation'));
+    fd.append('school', getFieldValue('pSchool'));
+    fd.append('source', getFieldValue('pSource'));
+    fd.append('lead_stage', getFieldValue('pLeadStage'));
+    fd.append('description', getFieldValue('pDescription'));
+    fd.append('special_requirement', getFieldValue('pSpecialReq'));
+    fd.append('followup_date', getFieldValue('pFollowupDate'));
+    const note = getFieldValue('newNote').trim();
+    if (note) fd.append('new_note', note);
+
+    fetch('/crm/query/' + currentQueryId + '/save/', {
+        method: 'POST',
+        headers: { 'X-CSRFToken': csrfToken },
+        body: fd
+    })
+    .then(r => r.json())
+    .then(data => {
+        btn.classList.remove('saving');
+        btn.disabled = false;
+        btn.innerHTML = '<i class="bi bi-check2-circle"></i> Save Changes';
+        if (data.success) {
+            showToast('Lead updated successfully');
+            setTimeout(() => window.location.reload(), 600);
+        } else {
+            showToast('Error saving changes', true);
+        }
+    })
+    .catch(() => {
+        btn.classList.remove('saving');
+        btn.disabled = false;
+        btn.innerHTML = '<i class="bi bi-check2-circle"></i> Save Changes';
+        showToast('Error saving changes', true);
+    });
+});
+</script>
+</body>
+</html>

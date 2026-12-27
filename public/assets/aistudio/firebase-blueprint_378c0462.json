@@ -1,0 +1,361 @@
+{
+  "entities": {
+    "StudentOverride": {
+      "title": "StudentOverride",
+      "description": "Custom student record or payment day override owned by an authenticated dashboard user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owning user.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "studentId": {
+          "type": "string",
+          "description": "Student identifier matching the document ID.",
+          "minLength": 1,
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Full student display name.",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "userName": {
+          "type": "string",
+          "description": "Student phone number or login user name.",
+          "minLength": 0,
+          "maxLength": 160
+        },
+        "paymentDay": {
+          "type": "number",
+          "description": "Expected monthly payment day of month (1 to 31)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when record was first created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when record was last updated."
+        }
+      },
+      "required": ["ownerId", "studentId", "name", "userName", "paymentDay", "createdAt", "updatedAt"]
+    },
+    "PaymentRecord": {
+      "title": "PaymentRecord",
+      "description": "Monthly payment entry for a student keyed by {year}_{month}_{studentId}.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owning user.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "studentId": {
+          "type": "string",
+          "description": "Student identifier.",
+          "minLength": 1,
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "studentName": {
+          "type": "string",
+          "description": "Snapshot of student name for quick reporting.",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "userName": {
+          "type": "string",
+          "description": "Snapshot of student phone or user name.",
+          "minLength": 0,
+          "maxLength": 160
+        },
+        "month": {
+          "type": "number",
+          "description": "Billing month (1-12)."
+        },
+        "year": {
+          "type": "number",
+          "description": "Billing year (2000-2100)."
+        },
+        "paymentDay": {
+          "type": "number",
+          "description": "Scheduled payment day of month (1-31)."
+        },
+        "amount": {
+          "type": "number",
+          "description": "Payment amount (0 to 10000000)."
+        },
+        "paymentDate": {
+          "type": "string",
+          "description": "ISO date string YYYY-MM-DD or empty string.",
+          "minLength": 0,
+          "maxLength": 10,
+          "pattern": "^$|^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "note": {
+          "type": "string",
+          "description": "Optional note about the payment.",
+          "minLength": 0,
+          "maxLength": 300
+        },
+        "marked": {
+          "type": "boolean",
+          "description": "Whether payment is marked complete."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when record was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when record was last updated."
+        }
+      },
+      "required": [
+        "ownerId",
+        "studentId",
+        "studentName",
+        "userName",
+        "month",
+        "year",
+        "paymentDay",
+        "amount",
+        "paymentDate",
+        "note",
+        "marked",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DiscontinuationRecord": {
+      "title": "DiscontinuationRecord",
+      "description": "Month/year scoped student discontinuation record keyed by {year}_{month}_{studentId}.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owning user.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "studentId": {
+          "type": "string",
+          "description": "Student identifier.",
+          "minLength": 1,
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "studentName": {
+          "type": "string",
+          "description": "Snapshot of student name.",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "userName": {
+          "type": "string",
+          "description": "Snapshot of student phone or user name.",
+          "minLength": 0,
+          "maxLength": 160
+        },
+        "month": {
+          "type": "number",
+          "description": "Discontinuation month (1-12)."
+        },
+        "year": {
+          "type": "number",
+          "description": "Discontinuation year (2000-2100)."
+        },
+        "amount": {
+          "type": "number",
+          "description": "Outstanding or settled amount on discontinuation (0 to 10000000)."
+        },
+        "note": {
+          "type": "string",
+          "description": "Optional discontinuation reason or note.",
+          "minLength": 0,
+          "maxLength": 300
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when record was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when record was last updated."
+        }
+      },
+      "required": [
+        "ownerId",
+        "studentId",
+        "studentName",
+        "userName",
+        "month",
+        "year",
+        "amount",
+        "note",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WorkbookInstallment": {
+      "title": "WorkbookInstallment",
+      "description": "Installment override or custom scheduled payment record for the /payments workbook.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "installmentId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "parentName": { "type": "string", "minLength": 0, "maxLength": 160 },
+        "phone": { "type": "string", "minLength": 0, "maxLength": 40 },
+        "dueDate": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "packageKey": { "type": "string", "enum": ["monthly", "2_month", "3_month", "4_month", "5_month", "6_month", "7_month", "8_month", "9_month", "10_month", "11_month", "12_month"] },
+        "packageLabel": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "installmentLabel": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "periodLabel": { "type": "string", "minLength": 0, "maxLength": 120 },
+        "amount": { "type": "number" },
+        "paid": { "type": "number" },
+        "comment": { "type": "string", "minLength": 0, "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["overdue", "paid", "due_today", "upcoming"] },
+        "isUrgent": { "type": "boolean" },
+        "isDiscontinued": { "type": "boolean" },
+        "isCarryover": { "type": "boolean" },
+        "isCustom": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "installmentId",
+        "customerId",
+        "studentName",
+        "parentName",
+        "phone",
+        "dueDate",
+        "packageKey",
+        "packageLabel",
+        "installmentLabel",
+        "periodLabel",
+        "amount",
+        "paid",
+        "comment",
+        "status",
+        "isUrgent",
+        "isDiscontinued",
+        "isCarryover",
+        "isCustom",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WorkbookCustomer": {
+      "title": "WorkbookCustomer",
+      "description": "Custom or edited customer profile for the /payments workbook.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "parentName": { "type": "string", "minLength": 0, "maxLength": 160 },
+        "phone": { "type": "string", "minLength": 0, "maxLength": 40 },
+        "packageKey": { "type": "string", "enum": ["monthly", "2_month", "3_month", "4_month", "5_month", "6_month", "7_month", "8_month", "9_month", "10_month", "11_month", "12_month"] },
+        "amount": { "type": "number" },
+        "startDate": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "isDiscontinued": { "type": "boolean" },
+        "isCustom": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "customerId",
+        "studentName",
+        "parentName",
+        "phone",
+        "packageKey",
+        "amount",
+        "startDate",
+        "isDiscontinued",
+        "isCustom",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminModelRecord": {
+      "title": "AdminModelRecord",
+      "description": "Generic owner-scoped record for Django Admin Landingpage models (Online class v2s, Querys, Student payment records, Teacher attendences).",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "recordId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "modelKey": { "type": "string", "enum": ["online_class_v2", "query", "student_payment_record", "teacher_attendence"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "secondary": { "type": "string", "minLength": 0, "maxLength": 160 },
+        "subject": { "type": "string", "minLength": 0, "maxLength": 120 },
+        "contact": { "type": "string", "minLength": 0, "maxLength": 200 },
+        "recordDate": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "numericValue": { "type": "number" },
+        "status": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "notes": { "type": "string", "minLength": 0, "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "recordId",
+        "modelKey",
+        "title",
+        "secondary",
+        "subject",
+        "contact",
+        "recordDate",
+        "numericValue",
+        "status",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/studentOverrides/{studentId}": {
+      "schema": { "$ref": "#/entities/StudentOverride" },
+      "description": "Stores custom added students and payment day overrides for the owning user."
+    },
+    "/users/{userId}/payments/{recordId}": {
+      "schema": { "$ref": "#/entities/PaymentRecord" },
+      "description": "Stores monthly student payment records scoped to the owning user."
+    },
+    "/users/{userId}/discontinuations/{recordId}": {
+      "schema": { "$ref": "#/entities/DiscontinuationRecord" },
+      "description": "Stores monthly student discontinuation records scoped to the owning user."
+    },
+    "/users/{userId}/workbookInstallments/{installmentId}": {
+      "schema": { "$ref": "#/entities/WorkbookInstallment" },
+      "description": "Stores /payments workbook installment edits, comments, payments, and custom entries for the owning user."
+    },
+    "/users/{userId}/workbookCustomers/{customerId}": {
+      "schema": { "$ref": "#/entities/WorkbookCustomer" },
+      "description": "Stores /payments workbook custom or edited customer profiles for the owning user."
+    },
+    "/users/{userId}/adminRecords/{recordId}": {
+      "schema": { "$ref": "#/entities/AdminModelRecord" },
+      "description": "Stores Online class v2s, Querys, Student payment records, and Teacher attendences for the owning user."
+    }
+  }
+}

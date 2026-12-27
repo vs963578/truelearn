@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176" fill="none">
+  <defs><g id="tree" stroke="#3e7068" stroke-width="1.9"><path d="M0 3v9"/><path d="M-6 2q-5-2-3-8 1-4 4-5 1-7 6-7 6 0 7 8 5 2 4 7Q12 4 6 4Z" fill="#75ab85"/></g></defs>
+  <rect width="360" height="176" fill="#e6f1ee"/>
+  <g stroke="#b7d9d0" stroke-width="1.5"><path d="M0 41h360M0 145h360M37 0v176m88-176v176m88-176v176m86-176v176"/></g>
+  <path d="M-10 141q50 8 85 27m219-188q-16 35-56 41t-48 24" stroke="#a4d5df" stroke-width="12"/>
+  <path d="M107 177v-41q0-10 12-10h81q15 0 15-13V-6" stroke="#b9cbbd" stroke-width="16"/>
+  <path d="M107 177v-41q0-10 12-10h81q15 0 15-13V-6" stroke="#fffaf0" stroke-width="12"/>
+  <rect x="228" y="57" width="83" height="72" rx="13" fill="#c4ddb0"/>
+  <g transform="translate(84 88)" stroke="#455b72" stroke-width="2" stroke-linejoin="round">
+    <path d="M-23-6h46v26h-46Z" fill="#f6d59a"/><path d="m-28-6 28-18L28-6Z" fill="#c87860"/>
+    <path d="M-4 20V7h8v13m-20-18h6v5h-6zm26 0h6v5h-6z" fill="#aad2dc"/><circle cy="-10" r="3" fill="#fff5da"/>
+  </g>
+  <use href="#tree" transform="translate(253 91)"/><use href="#tree" transform="translate(277 83) scale(1.16)"/><use href="#tree" transform="translate(289 99) scale(.8)"/>
+  <path d="M118 93h113" stroke="#427c97" stroke-width="2.8" stroke-dasharray="4 5" stroke-linecap="round"/><path d="m225 88 7 5-7 5" stroke="#427c97" stroke-width="2.6" stroke-linejoin="round"/>
+  <g fill="#2e4c5a" font-family="system-ui,sans-serif" font-size="12" font-weight="700" text-anchor="middle"><text x="82" y="125">School</text><text x="270" y="122">Park</text><text x="329" y="23">N</text></g>
+  <path d="m329 28 6 19-6-4-6 4Z" fill="#486574"/><path d="M329 29v14l-6 4Z" fill="#94b5bc"/>
+</svg>
